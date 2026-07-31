@@ -1,0 +1,327 @@
+<Window x:Class="AegentVMS.WPF.Windows.P3000SetupFeatureWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="P3000 Setup Feature - Aegent VMS"
+        Width="1300" Height="720"
+        MinWidth="900" MinHeight="580"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResizeWithGrip"
+        Background="{DynamicResource PrimaryBgBrush}"
+        Loaded="Window_Loaded">
+
+    <Window.Resources>
+        <!-- Section group header style -->
+        <Style x:Key="GroupHeader" TargetType="Border">
+            <!--<Setter Property="Background"      Value="#07173A"/>-->
+            <Setter Property="Padding"         Value="12,6"/>
+            <Setter Property="Margin"          Value="0,0,0,10"/>
+        </Style>
+        <Style x:Key="GroupHeaderText" TargetType="TextBlock">
+            <Setter Property="Foreground"  Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="FontSize"    Value="13"/>
+            <Setter Property="FontWeight"  Value="Bold"/>
+        </Style>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground"       Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="FontSize"         Value="12"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin"           Value="0,0,6,0"/>
+        </Style>
+        <Style x:Key="SectionCard" TargetType="Border">
+            <Setter Property="Background"      Value="{DynamicResource CardBgBrush}"/>
+            <Setter Property="BorderBrush"     Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius"    Value="6"/>
+            <Setter Property="Margin"          Value="0,0,0,12"/>
+            <Setter Property="Padding"         Value="12,10"/>
+        </Style>
+        <!-- Save section button — uses global PrimaryButton accent -->
+        <Style x:Key="SaveSectionBtn" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Setter Property="Width"      Value="80"/>
+            <Setter Property="Height"     Value="32"/>
+        </Style>
+
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="50"/>   <!-- Header -->
+            <RowDefinition Height="*"/>    <!-- Content tabs -->
+            <RowDefinition Height="60"/>   <!-- Bottom bar -->
+        </Grid.RowDefinitions>
+
+        <!-- ── Row 0 : Header ────────────────────────────────────────────── -->
+        <Border Grid.Row="0" >
+            <TextBlock x:Name="lblHeaderFeatureStup"
+                       Text="Setup Feature"
+                       Foreground="{DynamicResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold"
+                       VerticalAlignment="Center" Margin="16,0,0,0"/>
+        </Border>
+
+        <!-- ── Row 1 : TabControl ─────────────────────────────────────────── -->
+        <TabControl Grid.Row="1" Margin="8,8,8,0"
+                    Background="{DynamicResource CardBgBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}">
+
+            <TabControl.Resources>
+                <Style TargetType="TabItem">
+                    <Setter Property="Foreground"  Value="{DynamicResource TextSecondaryBrush}"/>
+                    <Setter Property="Background"  Value="{DynamicResource SurfaceBgBrush}"/>
+                    <Setter Property="FontSize"    Value="13"/>
+                    <Setter Property="FontWeight"  Value="SemiBold"/>
+                    <Setter Property="Padding"     Value="20,8"/>
+                    <Setter Property="BorderThickness" Value="0"/>
+                    <Setter Property="Cursor"      Value="Hand"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="TabItem">
+                                <Border x:Name="TabBorder"
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{DynamicResource BorderBrush}"
+                                        BorderThickness="0,0,1,0"
+                                        Padding="{TemplateBinding Padding}">
+                                    <TextBlock Text="{TemplateBinding Header}"
+                                               Foreground="{TemplateBinding Foreground}"
+                                               FontSize="{TemplateBinding FontSize}"
+                                               FontWeight="{TemplateBinding FontWeight}"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="TabBorder" Property="Background"     Value="{DynamicResource AccentMutedBrush}"/>
+                                        <Setter TargetName="TabBorder" Property="BorderThickness" Value="0,0,1,3"/>
+                                        <Setter TargetName="TabBorder" Property="BorderBrush"    Value="{DynamicResource AccentBrush}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource SurfaceBgBrush}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </TabControl.Resources>
+
+            <!-- ══ Tab 1 : Device Settings ══════════════════════════════════ -->
+            <TabItem Header="Device Settings" x:Name="tabDevice" >
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12,8">
+                    <StackPanel>
+
+                        <!-- ── Video ───────────────────────────────────────── -->
+                        <Border Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <Border Style="{StaticResource GroupHeader}" Margin="0,0,0,10">
+                                    <TextBlock Text="Video" x:Name="groupBoxVideo" Style="{StaticResource GroupHeaderText}"/>
+                                </Border>
+                                <WrapPanel Orientation="Horizontal">
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,24,8" VerticalAlignment="Center">
+                                        <TextBlock x:Name="lblRes" Text="Res" Style="{StaticResource FieldLabel}" Width="60"/>
+                                        <ComboBox x:Name="RescomboBox" Width="160" Height="34"
+                                                  SelectionChanged="RescomboBox_SelectionChanged"/>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,24,8" VerticalAlignment="Center">
+                                        <TextBlock x:Name="lblFPS" Text="FPS" Style="{StaticResource FieldLabel}" Width="60"/>
+                                        <ComboBox x:Name="FPScomboBox" Width="160" Height="34"/>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,24,8" VerticalAlignment="Center">
+                                        <TextBlock x:Name="lblBPS" Text="BPS" Style="{StaticResource FieldLabel}" Width="60"/>
+                                        <ComboBox x:Name="BPScomboBox" Width="160" Height="34"/>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,24,8" VerticalAlignment="Center">
+                                        <TextBlock x:Name="lblMode" Text="MODE" Style="{StaticResource FieldLabel}" Width="60"/>
+                                        <ComboBox x:Name="ModecomboBox" Width="160" Height="34"/>
+                                    </StackPanel>
+
+                                    <Button x:Name="btnSaveVideo" Content="Save"
+                                            Style="{StaticResource SaveSectionBtn}"
+                                            Click="btnSaveVideo_Click" Margin="8,0,0,8"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- ── Record ──────────────────────────────────────── -->
+                        <Border Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <Border Style="{StaticResource GroupHeader}" Margin="0,0,0,10">
+                                    <TextBlock Text="Record" x:Name="groupBoxRecord"  Style="{StaticResource GroupHeaderText}"/>
+                                </Border>
+                                <WrapPanel Orientation="Horizontal">
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,24,8" VerticalAlignment="Center">
+                                        <TextBlock x:Name="lblIntvl" Text="INTVL" Style="{StaticResource FieldLabel}" Width="70"/>
+                                        <ComboBox x:Name="IntervalcomboBox" Width="160" Height="34"/>
+                                    </StackPanel>
+
+                                  
+
+                                    <CheckBox x:Name="LoopcheckBox"    Content="LOOP"     Margin="0,0,20,8" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <CheckBox x:Name="MutecheckBox"    Content="MUTE"     Margin="0,0,20,8" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <CheckBox x:Name="VoicecheckBox"   Content="VOICE"    Margin="0,0,20,8" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <CheckBox x:Name="BeepcheckBox"     Content="BEEP"     Margin="0,0,20,8" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <CheckBox x:Name="BLECheckBox"     Content="BLE-SYNC" Margin="0,0,20,8" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <CheckBox x:Name="PreRecordcheckBox" Content="PRE-REC" Margin="0,0,20,8" VerticalAlignment="Center"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"
+                                              Checked="PreRecord_Changed" Unchecked="PreRecord_Changed"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,24,8" VerticalAlignment="Center">
+                                        <TextBlock x:Name="lblprtime" Text="P-R-TIME" Style="{StaticResource FieldLabel}" Width="80"/>
+                                        <ComboBox x:Name="PRTimecomboBox" Width="140" Height="34" IsEnabled="False"/>
+                                    </StackPanel>
+                                    <Button x:Name="btnSaveRecord" Content="Save"
+                                            Style="{StaticResource SaveSectionBtn}"
+                                            Click="btnSaveRecord_Click" Margin="8,0,0,8"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- ── Volume ──────────────────────────────────────── -->
+                        <Border Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <!--<Border Style="{StaticResource GroupHeader}" Margin="0,0,0,10">
+                                    <TextBlock Text="Volume"  x:Name="lblVolume" Style="{StaticResource GroupHeaderText}"/>
+                                </Border>-->
+                                <WrapPanel Orientation="Horizontal">
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,24,8" VerticalAlignment="Center">
+                                        <TextBlock x:Name="lblVolume" Text="VOLUME" Style="{StaticResource FieldLabel}" Width="70"/>
+                                        <ComboBox x:Name="VolumecomboBox" Width="160" Height="34"/>
+                                    </StackPanel>
+
+                                    <CheckBox x:Name="lblShock" Content="SHOCK" Margin="0,0,20,8" VerticalAlignment="Center"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+
+                                    <Button x:Name="btnSaveVolume" Content="Save"
+                                            Style="{StaticResource SaveSectionBtn}"
+                                            Click="btnSaveVolume_Click" Margin="8,0,0,8"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- ── ETC ─────────────────────────────────────────── -->
+                        <Border Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <Border Style="{StaticResource GroupHeader}" Margin="0,0,0,10">
+                                    <TextBlock Text="ETC" x:Name="ETCgroupBox"  Style="{StaticResource GroupHeaderText}"/>
+                                </Border>
+                                <WrapPanel Orientation="Horizontal">
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,24,8" VerticalAlignment="Center">
+                                        <TextBlock x:Name="lblTimeZone" Text="TIMEZONE" Style="{StaticResource FieldLabel}" Width="80"/>
+                                        <ComboBox x:Name="TimeZonecomboBox" Width="160" Height="34"
+                                                  SelectionChanged="TimeZone_SelectionChanged"/>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,24,8" VerticalAlignment="Center">
+                                        <TextBlock x:Name="lblZones" Text="ZONE" Style="{StaticResource FieldLabel}" Width="60"/>
+                                        <ComboBox x:Name="ZonecomboBox" Width="160" Height="34" IsEnabled="False"/>
+                                    </StackPanel>
+
+                                    <CheckBox x:Name="lblSilent"  Content="SILENT"  Margin="0,0,20,8" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <CheckBox x:Name="lblAutoQR"  Content="AUTO-QR" Margin="0,0,20,8" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <CheckBox x:Name="lblAutoUP"  Content="AUTO-UP" Margin="0,0,20,8" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+
+                                    <Button x:Name="btnETCSave" Content="Save"
+                                            Style="{StaticResource SaveSectionBtn}"
+                                            Click="btnETCSave_Click" Margin="8,0,0,8"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ══ Tab 2 : Language ══════════════════════════════════════════ -->
+            <TabItem Header="Language" x:Name="tabReserve">
+                <StackPanel Margin="16,16,16,0" MaxWidth="500" HorizontalAlignment="Left">
+                    <Border Style="{StaticResource SectionCard}">
+                        <StackPanel>
+                            <Border Style="{StaticResource GroupHeader}" Margin="0,0,0,10">
+                                <TextBlock Text="Language" x:Name="groupBoxETC" Style="{StaticResource GroupHeaderText}"/>
+                            </Border>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                <TextBlock x:Name="lblLanguage" Text="LANGUAGE" Style="{StaticResource FieldLabel}" Width="90"/>
+                                <ComboBox x:Name="LanguagecomboBox" Width="200" Height="34"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                                <Button x:Name="btnLangSave" Content="Save"
+                                        Style="{StaticResource SaveSectionBtn}"
+                                        Click="btnLangSave_Click" Width="100" Margin="0,0,12,0"/>
+                                <Button x:Name="btnLangCancel" Content="Cancel"
+                                        Style="{StaticResource DangerButton}"
+                                        Height="36" Padding="20,0" Click="btnCancel_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+
+        </TabControl>
+
+        <!-- ── Row 2 : Bottom bar ─────────────────────────────────────────── -->
+        <Border Grid.Row="2"
+                Background="{DynamicResource CardBgBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
+            <DockPanel Margin="16,0">
+
+                <!-- Left: Save Default checkbox -->
+                <CheckBox x:Name="DefaultCheckBox"
+                          Content="Save as Default Settings"
+                          Foreground="{DynamicResource TextPrimaryBrush}"
+                          VerticalAlignment="Center"
+                          DockPanel.Dock="Left"/>
+
+                <!-- Right: Save All + Cancel -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button x:Name="btnSaveAll" Content="Save All"
+                            Click="btnSaveAll_Click"
+                            Style="{StaticResource PrimaryButton}"
+                            Height="36" Padding="20,0" Margin="0,0,12,0"/>
+                    <Button x:Name="btnCancel" Content="Cancel"
+                            Click="btnCancel_Click"
+                            Style="{StaticResource DangerButton}"
+                            Height="36" Padding="20,0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ── Loader overlay — shown for every Save action ─────────────────── -->
+        <Border x:Name="pnlLoader"
+                Grid.Row="0" Grid.RowSpan="3"
+                Background="#AA000000"
+                Visibility="Collapsed"
+                Panel.ZIndex="100">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Ellipse Width="44" Height="44" StrokeThickness="4"
+                         Stroke="{DynamicResource AccentBrush}"
+                         StrokeDashArray="4 3"
+                         RenderTransformOrigin="0.5,0.5">
+                    <Ellipse.RenderTransform>
+                        <RotateTransform Angle="0"/>
+                    </Ellipse.RenderTransform>
+                    <Ellipse.Triggers>
+                        <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                     From="0" To="360" Duration="0:0:0.9"
+                                                     RepeatBehavior="Forever"/>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                    </Ellipse.Triggers>
+                </Ellipse>
+                <TextBlock x:Name="lblLoaderText" Text="Saving settings..."
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           FontSize="13" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" Margin="0,12,0,0"/>
+            </StackPanel>
+        </Border>
+
+    </Grid>
+</Window>

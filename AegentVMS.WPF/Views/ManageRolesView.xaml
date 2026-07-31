@@ -1,0 +1,454 @@
+<UserControl x:Class="AegentVMS.WPF.Views.ManageRolesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:common="clr-namespace:AegentVMS.WPF.Common"
+             Background="{DynamicResource PrimaryBgBrush}"
+             Loaded="UserControl_Loaded">
+
+    <UserControl.Resources>
+
+        <!-- ── Editable permission switch ───────────────────────────────────
+             Toggles a CRUD permission for one module. Changes are held in
+             memory (ModulePermissionRow) and written to the database only
+             when the user clicks Save Changes — see btnSavePermissions_Click.
+             When the signed-in user has no Update right on ManageRoles the
+             whole card list is disabled; the disabled state dims the switch
+             but keeps it readable instead of the washed-out WPF default.
+        ──────────────────────────────────────────────────────────────────── -->
+        <Style x:Key="PermissionSwitch" TargetType="ToggleButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Focusable" Value="True"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <Border x:Name="track" Width="36" Height="19" CornerRadius="10"
+                                    VerticalAlignment="Center"
+                                    Background="{DynamicResource SurfaceBgBrush}"
+                                    BorderBrush="{DynamicResource BorderBrush}"
+                                    BorderThickness="1">
+                                <Ellipse x:Name="thumb" Width="13" Height="13"
+                                         Fill="{DynamicResource TextMutedBrush}"
+                                         HorizontalAlignment="Left"
+                                         Margin="2,0,0,0"/>
+                            </Border>
+                            <ContentPresenter x:Name="lbl"
+                                              Margin="8,0,0,0"
+                                              VerticalAlignment="Center"
+                                              TextElement.Foreground="{DynamicResource TextMutedBrush}"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="track" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="track" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="thumb" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="thumb" Property="Margin" Value="0,0,2,0"/>
+                                <Setter TargetName="thumb" Property="Fill" Value="White"/>
+                                <Setter TargetName="lbl" Property="TextElement.Foreground"
+                                        Value="{DynamicResource TextPrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="track" Property="BorderBrush"
+                                        Value="{DynamicResource BorderFocusBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="track" Property="BorderBrush"
+                                        Value="{DynamicResource BorderFocusBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.55"/>
+                                <Setter Property="Cursor" Value="Arrow"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Toolbar buttons that stay recognisable when disabled
+             (Save Changes is disabled until something actually changes). -->
+        <Style x:Key="ToolbarPrimaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                    <Setter Property="Foreground" Value="White"/>
+                    <Setter Property="Opacity"    Value="0.4"/>
+                    <Setter Property="Cursor"     Value="Arrow"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ToolbarSecondaryButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.4"/>
+                    <Setter Property="Cursor"  Value="Arrow"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ToolbarSuccessButton" TargetType="Button" BasedOn="{StaticResource SuccessButton}">
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="{DynamicResource SuccessBrush}"/>
+                    <Setter Property="Foreground" Value="White"/>
+                    <Setter Property="Opacity"    Value="0.4"/>
+                    <Setter Property="Cursor"     Value="Arrow"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Module card – same visual language as the Home screen tiles. -->
+        <Style x:Key="ModuleCard" TargetType="Border">
+            <Setter Property="Background"      Value="{DynamicResource CardBgBrush}"/>
+            <Setter Property="BorderBrush"     Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius"    Value="10"/>
+            <Setter Property="Padding"         Value="16,14"/>
+            <Setter Property="Margin"          Value="0,0,12,12"/>
+            <Setter Property="MinWidth"        Value="340"/>
+        </Style>
+
+
+        <!-- ── Module icon chip ─────────────────────────────────────────────
+             Mirrors the Home screen tiles: the same glyph and the same
+             accent / success / warning / error colour is used for a module
+             here as on Home. Keyed off ModuleKey; unknown (newly added)
+             modules fall back to the generic accent icon below.
+        ──────────────────────────────────────────────────────────────────── -->
+        <Style x:Key="ModuleIconChip" TargetType="Border">
+            <Setter Property="Width"  Value="32"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="DeviceRegistration">
+                    <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="ImportVideos">
+                    <Setter Property="Background" Value="{DynamicResource SuccessMutedBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="SearchVideo">
+                    <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="SearchDevice">
+                    <Setter Property="Background" Value="{DynamicResource SuccessMutedBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="SearchReserveVideo">
+                    <Setter Property="Background" Value="{DynamicResource WarningMutedBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="SearchLog">
+                    <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="SearchDeviceList">
+                    <Setter Property="Background" Value="{DynamicResource SuccessMutedBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="LiveDetails">
+                    <Setter Property="Background" Value="{DynamicResource ErrorMutedBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="ReviewVideo">
+                    <Setter Property="Background" Value="{DynamicResource WarningMutedBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="SearchUser">
+                    <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="UserRegistration">
+                    <Setter Property="Background" Value="{DynamicResource SuccessMutedBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="MapUserAccess">
+                    <Setter Property="Background" Value="{DynamicResource WarningMutedBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="ManageRoles">
+                    <Setter Property="Background" Value="{DynamicResource ErrorMutedBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="CustomerDetails">
+                    <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="Settings">
+                    <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="CustomFields">
+                    <Setter Property="Background" Value="{DynamicResource SuccessMutedBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="P3000Setup">
+                    <Setter Property="Background" Value="{DynamicResource WarningMutedBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="GenerateDeviceList">
+                    <Setter Property="Background" Value="{DynamicResource AccentMutedBrush}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ModuleIconGlyph" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Text" Value="&#xE71D;"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="DeviceRegistration">
+                    <Setter Property="Text" Value="&#x2795;"/>
+                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="ImportVideos">
+                    <Setter Property="Text" Value="&#x2B06;"/>
+                    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="SearchVideo">
+                    <Setter Property="Text" Value="&#xE721;"/>
+                    <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="SearchDevice">
+                    <Setter Property="Text" Value="&#xE7EF;"/>
+                    <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+                    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="SearchReserveVideo">
+                    <Setter Property="Text" Value="&#x1F4C2;"/>
+                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="SearchLog">
+                    <Setter Property="Text" Value="&#x1F4CB;"/>
+                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="SearchDeviceList">
+                    <Setter Property="Text" Value="&#x2630;"/>
+                    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="LiveDetails">
+                    <Setter Property="Text" Value="&#x25CF;"/>
+                    <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="ReviewVideo">
+                    <Setter Property="Text" Value="&#x1F4CB;"/>
+                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="SearchUser">
+                    <Setter Property="Text" Value="&#x1F465;"/>
+                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="UserRegistration">
+                    <Setter Property="Text" Value="&#x1F464;"/>
+                    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="MapUserAccess">
+                    <Setter Property="Text" Value="&#x1F511;"/>
+                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="ManageRoles">
+                    <Setter Property="Text" Value="&#x1F6E1;"/>
+                    <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="CustomerDetails">
+                    <Setter Property="Text" Value="&#x1F465;"/>
+                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="Settings">
+                    <Setter Property="Text" Value="&#xE713;"/>
+                    <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="CustomFields">
+                    <Setter Property="Text" Value="&#xE70B;"/>
+                    <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+                    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="P3000Setup">
+                    <Setter Property="Text" Value="&#xE722;"/>
+                    <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ModuleKey}" Value="GenerateDeviceList">
+                    <Setter Property="Text" Value="&#x1F4CA;"/>
+                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+    </UserControl.Resources>
+
+    <DockPanel>
+
+        <!-- Status bar -->
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource StatusBar}">
+            <TextBlock x:Name="txtStatus" Style="{StaticResource MutedText}"/>
+        </Border>
+
+        <ScrollViewer x:Name="svContent"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      SizeChanged="svContent_SizeChanged">
+            <StackPanel Margin="24,20,24,20">
+
+                <!-- Page header + breadcrumb -->
+                <Grid Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" x:Name="lblHeaderManageRoles"
+                               Text="Manage Roles"
+                               Style="{StaticResource PageTitle}"/>
+                  
+                </Grid>
+
+                <!-- Toolbar: Role Type selector + Add/Edit buttons (left),
+                     unsaved-changes badge + Save / Discard (right). -->
+                <Border Style="{StaticResource SectionCard}">
+                    <DockPanel LastChildFill="True">
+
+                        <!-- Right-hand action group -->
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
+                                    VerticalAlignment="Center" Margin="16,0,0,0">
+
+                            <!-- Unsaved-changes badge: shown only while edits are pending -->
+                            <Border x:Name="brdUnsavedBadge"
+                                    Background="{DynamicResource WarningMutedBrush}"
+                                    CornerRadius="{DynamicResource SmallRadius}"
+                                    Padding="10,5" VerticalAlignment="Center"
+                                    Margin="0,0,12,6"
+                                    Visibility="Collapsed">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE7BA;" FontFamily="Segoe MDL2 Assets"
+                                               FontSize="12" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource WarningBrush}"/>
+                                    <TextBlock x:Name="lblUnsavedHint" Text="Unsaved changes"
+                                               FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource WarningBrush}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Button x:Name="btnDiscardChanges" Content="Discard"
+                                    Style="{StaticResource DangerButton}"
+                                    Height="34" Padding="16,0" Margin="0,0,8,6"
+                                    IsEnabled="False"
+                                    Click="btnDiscardChanges_Click"/>
+                            <Button x:Name="btnSavePermissions" Content="Save Changes"
+                                    Style="{StaticResource ToolbarSuccessButton}"
+                                    Height="34" Padding="20,0" Margin="0,0,0,6"
+                                    IsEnabled="False"
+                                    Click="btnSavePermissions_Click"/>
+                        </StackPanel>
+
+                        <!-- Left-hand controls -->
+                        <WrapPanel Orientation="Horizontal">
+                            <TextBlock x:Name="lblRoleType" Text="Role Type"
+                                       Style="{StaticResource FieldLabel}"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,12,0"/>
+                            <common:FilteredComboBox x:Name="cbRoleType" Width="260" Height="34"
+                                      SelectedValuePath="Id"
+                                      SelectionChanged="cbRoleType_SelectionChanged"
+                                      Margin="0,0,16,6"/>
+
+                            <Button x:Name="btnAddRoleType" Content="Add RoleType"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Height="34" Padding="16,0" Margin="0,0,8,6"
+                                    Click="btnAddRoleType_Click"/>
+                            <Button x:Name="btnEditRoleType" Content="Edit RoleType"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Height="34" Padding="16,0" Margin="0,0,8,6"
+                                    Click="btnEditRoleType_Click"/>
+                            <Button x:Name="btnAddEditModule" Content="Add / Edit Module"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Height="34" Padding="16,0" Margin="0,0,16,6"
+                                    Click="btnAddEditModule_Click"
+                                    Visibility="Collapsed"/>
+
+                            <!-- View-only badge: shown when the signed-in user
+                                 has no Update right on Manage Roles. -->
+                            <Border x:Name="brdReadOnlyBadge"
+                                    Background="{DynamicResource AccentMutedBrush}"
+                                    CornerRadius="{DynamicResource SmallRadius}"
+                                    Padding="10,5" VerticalAlignment="Center" Margin="0,0,0,6"
+                                    Visibility="Collapsed">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets"
+                                               FontSize="12" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource AccentBrush}"/>
+                                    <TextBlock x:Name="lblReadOnlyHint" Text="View only"
+                                               FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource AccentBrush}"/>
+                                </StackPanel>
+                            </Border>
+                        </WrapPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- Module permission cards.
+                     Columns are recalculated on resize (see svContent_SizeChanged)
+                     so the grid reflows between 1 and 4 columns. -->
+                <ItemsControl x:Name="icModulePermissions" Margin="0,0,-12,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="{Binding PermissionColumns,
+                                                   RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource ModuleCard}">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Card header: icon chip + module name -->
+                                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+                                        <Border Style="{StaticResource ModuleIconChip}">
+                                            <TextBlock Style="{StaticResource ModuleIconGlyph}"/>
+                                        </Border>
+                                        <TextBlock Text="{Binding ModuleName}"
+                                                   FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   VerticalAlignment="Center"/>
+                                    </StackPanel>
+
+                                    <!-- CRUD permissions on a single row -->
+                                    <!-- Content comes from the view (captions), IsChecked from the
+                                         row (ModulePermissionRow) — hence the RelativeSource on the
+                                         captions only, same trick as PermissionColumns above. -->
+                                    <UniformGrid Grid.Row="1" Rows="1" Columns="4">
+                                        <ToggleButton Style="{StaticResource PermissionSwitch}"
+                                          Content="{Binding CreateCaption, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                          IsChecked="{Binding CanCreate, Mode=TwoWay}"/>
+
+                                        <ToggleButton Style="{StaticResource PermissionSwitch}"
+                                          Content="{Binding ReadCaption, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                          IsChecked="{Binding CanRead, Mode=TwoWay}"/>
+
+                                        <ToggleButton Style="{StaticResource PermissionSwitch}"
+                                          Content="{Binding UpdateCaption, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                          IsChecked="{Binding CanUpdate, Mode=TwoWay}"/>
+
+                                        <ToggleButton Style="{StaticResource PermissionSwitch}"
+                                          Content="{Binding DeleteCaption, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                          IsChecked="{Binding CanDelete, Mode=TwoWay}"/>
+                                    </UniformGrid>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock x:Name="lblNoRoleType"
+                           Text="Select or add a Role Type to view its module permissions."
+                           Style="{StaticResource MutedText}"
+                           Margin="4,8,0,0"
+                           Visibility="Collapsed"/>
+
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

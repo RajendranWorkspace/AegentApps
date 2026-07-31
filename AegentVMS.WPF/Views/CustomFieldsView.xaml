@@ -1,0 +1,265 @@
+<UserControl x:Class="AegentVMS.WPF.Views.CustomFieldsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource PrimaryBgBrush}"
+             Loaded="UserControl_Loaded">
+
+    <UserControl.Resources>
+        <!-- SectionHdr and FldLbl removed — use centralized SectionCard and FieldLabel styles -->
+        <!-- Tab item style — full ControlTemplate so text colour is always correct -->
+        <Style x:Key="CustomTabItem" TargetType="TabItem">
+            <Setter Property="FontSize"   Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="TabBorder"
+                                Background="Transparent"
+                                BorderThickness="0,0,0,2"
+                                BorderBrush="Transparent"
+                                Padding="16,10">
+                            <ContentPresenter x:Name="TabText"
+                                              ContentSource="Header"
+                                              TextBlock.FontSize="13"
+                                              TextBlock.FontWeight="SemiBold"
+                                              TextBlock.Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <!-- Selected: accent underline + primary text -->
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabBorder" Property="BorderBrush"  Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="TabBorder" Property="Background"   Value="{DynamicResource SurfaceBgBrush}"/>
+                                <Setter TargetName="TabText"   Property="TextBlock.Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                            </Trigger>
+                            <!-- Mouse-over: primary text, subtle background -->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource SurfaceBgBrush}"/>
+                                <Setter TargetName="TabText"   Property="TextBlock.Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <!-- Status Bar -->
+        <Border DockPanel.Dock="Bottom"
+                Background="{DynamicResource SurfaceBgBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="16,6">
+            <TextBlock x:Name="lblStatus" Style="{StaticResource MutedText}"/>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,20,24,20">
+
+                <TextBlock x:Name="lblHeaderCustomFields" Text="Custom Fields"
+                           Style="{StaticResource PageTitle}" Margin="0,0,0,16"/>
+
+                <!-- Tab Control -->
+                <TabControl x:Name="tabCustomFields"
+                            Background="{DynamicResource SurfaceBgBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1">
+
+                    <!-- ══════════════ Reserve Fields Tab ══════════════ -->
+                    <TabItem x:Name="tabReserve" Header="Reserve Fields"
+                             Style="{StaticResource CustomTabItem}">
+                        <StackPanel Margin="0,12,0,0">
+
+                            <Border Style="{StaticResource SectionCard}">
+                                <StackPanel>
+                                    <!-- Section title bar -->
+                                    <Border Background="{DynamicResource SurfaceBgBrush}" CornerRadius="4" Padding="8,5" Margin="0,0,0,12">
+                                        <TextBlock x:Name="lblResCustomFields" Text="Custom Fields"
+                                                   FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    </Border>
+
+                                    <!-- Column headers -->
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="160"/>
+                                            <ColumnDefinition Width="20"/>
+                                            <ColumnDefinition Width="160"/>
+                                            <ColumnDefinition Width="20"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="lblResEnable"          Grid.Column="0" Text="Enable"            Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock x:Name="lblResIncludeInSearch" Grid.Column="2" Text="Include in Search" Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock x:Name="lblResCaption"         Grid.Column="4" Text="Caption"           Style="{StaticResource FieldLabel}"/>
+                                    </Grid>
+
+                                    <!-- Reserve Field 1 -->
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="160"/>
+                                            <ColumnDefinition Width="20"/>
+                                            <ColumnDefinition Width="160"/>
+                                            <ColumnDefinition Width="20"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox x:Name="lblResCustomField1" Grid.Column="0" Content="Custom Fields 1"
+                                                  VerticalAlignment="Center"
+                                                  Checked="chkReserveCustomField1_CheckedChanged"
+                                                  Unchecked="chkReserveCustomField1_CheckedChanged"/>
+                                        <CheckBox x:Name="chkReserveSearch1" Grid.Column="2" VerticalAlignment="Center" IsEnabled="False"/>
+                                        <TextBox  x:Name="txtReserveCustomField1" Grid.Column="4" Height="34" IsEnabled="False"/>
+                                    </Grid>
+
+                                    <!-- Reserve Field 2 -->
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="160"/>
+                                            <ColumnDefinition Width="20"/>
+                                            <ColumnDefinition Width="160"/>
+                                            <ColumnDefinition Width="20"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox x:Name="lblResCustomField2" Grid.Column="0" Content="Custom Fields 2"
+                                                  VerticalAlignment="Center"
+                                                  Checked="chkReserveCustomField2_CheckedChanged"
+                                                  Unchecked="chkReserveCustomField2_CheckedChanged"/>
+                                        <CheckBox x:Name="chkReserveSearch2" Grid.Column="2" VerticalAlignment="Center" IsEnabled="False"/>
+                                        <TextBox  x:Name="txtReserveCustomField2" Grid.Column="4" Height="34" IsEnabled="False"/>
+                                    </Grid>
+
+                                    <!-- Reserve Field 3 -->
+                                    <Grid Margin="0,0,0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="160"/>
+                                            <ColumnDefinition Width="20"/>
+                                            <ColumnDefinition Width="160"/>
+                                            <ColumnDefinition Width="20"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox x:Name="lblResCustomField3" Grid.Column="0" Content="Custom Fields 3"
+                                                  VerticalAlignment="Center"
+                                                  Checked="chkReserveCustomField3_CheckedChanged"
+                                                  Unchecked="chkReserveCustomField3_CheckedChanged"/>
+                                        <CheckBox x:Name="chkReserveSearch3" Grid.Column="2" VerticalAlignment="Center" IsEnabled="False"/>
+                                        <TextBox  x:Name="txtReserveCustomField3" Grid.Column="4" Height="34" IsEnabled="False"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Buttons -->
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,0,16">
+                                <Button x:Name="btnReserveSave"   Content="Save"
+                                        Style="{StaticResource PrimaryButton}"
+                                        Height="36" Padding="20,0" Margin="0,0,10,0"
+                                        Click="btnReserveSave_Click"/>
+                                <Button x:Name="btnReserveCancel" Content="Cancel"
+                                        Style="{StaticResource DangerButton}"
+                                        Height="36" Padding="20,0"
+                                        Click="btnReserveCancel_Click"/>
+                            </StackPanel>
+
+                        </StackPanel>
+                    </TabItem>
+
+                    <!-- ══════════════ Device Fields Tab ══════════════ -->
+                    <TabItem x:Name="tabDevice" Header="Device Fields"
+                             Style="{StaticResource CustomTabItem}">
+                        <StackPanel Margin="0,12,0,0">
+
+                            <Border Style="{StaticResource SectionCard}">
+                                <StackPanel>
+                                    <!-- Section title bar -->
+                                    <Border Background="{DynamicResource SurfaceBgBrush}" CornerRadius="4" Padding="8,5" Margin="0,0,0,12">
+                                        <TextBlock x:Name="lblDeviceCustomFields" Text="Custom Fields"
+                                                   FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    </Border>
+
+                                    <!-- Column headers -->
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="160"/>
+                                            <ColumnDefinition Width="20"/>
+                                            <ColumnDefinition Width="160"/>
+                                            <ColumnDefinition Width="20"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="lblEnable"          Grid.Column="0" Text="Enable"            Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock x:Name="lblIncludeInSearch" Grid.Column="2" Text="Include in Search" Style="{StaticResource FieldLabel}"/>
+                                        <TextBlock x:Name="lblCaption"         Grid.Column="4" Text="Caption"           Style="{StaticResource FieldLabel}"/>
+                                    </Grid>
+
+                                    <!-- Device Field 1 -->
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="160"/>
+                                            <ColumnDefinition Width="20"/>
+                                            <ColumnDefinition Width="160"/>
+                                            <ColumnDefinition Width="20"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox x:Name="lblCustomField1" Grid.Column="0" Content="Custom Fields 1"
+                                                  VerticalAlignment="Center"
+                                                  Checked="chkDeviceCustomField1_CheckedChanged"
+                                                  Unchecked="chkDeviceCustomField1_CheckedChanged"/>
+                                        <CheckBox x:Name="chkDeviceSearch1" Grid.Column="2" VerticalAlignment="Center" IsEnabled="False"/>
+                                        <TextBox  x:Name="txtDeviceCustomField1" Grid.Column="4" Height="34" IsEnabled="False"/>
+                                    </Grid>
+
+                                    <!-- Device Field 2 -->
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="160"/>
+                                            <ColumnDefinition Width="20"/>
+                                            <ColumnDefinition Width="160"/>
+                                            <ColumnDefinition Width="20"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox x:Name="lblCustomField2" Grid.Column="0" Content="Custom Fields 2"
+                                                  VerticalAlignment="Center"
+                                                  Checked="chkDeviceCustomField2_CheckedChanged"
+                                                  Unchecked="chkDeviceCustomField2_CheckedChanged"/>
+                                        <CheckBox x:Name="chkDeviceSearch2" Grid.Column="2" VerticalAlignment="Center" IsEnabled="False"/>
+                                        <TextBox  x:Name="txtDeviceCustomField2" Grid.Column="4" Height="34" IsEnabled="False"/>
+                                    </Grid>
+
+                                    <!-- Device Field 3 -->
+                                    <Grid Margin="0,0,0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="160"/>
+                                            <ColumnDefinition Width="20"/>
+                                            <ColumnDefinition Width="160"/>
+                                            <ColumnDefinition Width="20"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox x:Name="lblCustomField3" Grid.Column="0" Content="Custom Fields 3"
+                                                  VerticalAlignment="Center"
+                                                  Checked="chkDeviceCustomField3_CheckedChanged"
+                                                  Unchecked="chkDeviceCustomField3_CheckedChanged"/>
+                                        <CheckBox x:Name="chkDeviceSearch3" Grid.Column="2" VerticalAlignment="Center" IsEnabled="False"/>
+                                        <TextBox  x:Name="txtDeviceCustomField3" Grid.Column="4" Height="34" IsEnabled="False"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Buttons -->
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,0,16">
+                                <Button x:Name="btnDeviceSave"   Content="Save"
+                                        Style="{StaticResource PrimaryButton}"
+                                        Height="36" Padding="20,0" Margin="0,0,10,0"
+                                        Click="btnDeviceSave_Click"/>
+                                <Button x:Name="btnDeviceCancel" Content="Cancel"
+                                        Style="{StaticResource DangerButton}"
+                                        Height="36" Padding="20,0"
+                                        Click="btnDeviceCancel_Click"/>
+                            </StackPanel>
+
+                        </StackPanel>
+                    </TabItem>
+
+                </TabControl>
+
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

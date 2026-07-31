@@ -1,0 +1,879 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="packages\Microsoft.ML.OnnxRuntime.1.23.2\build\netstandard2.0\Microsoft.ML.OnnxRuntime.props" Condition="Exists('packages\Microsoft.ML.OnnxRuntime.1.23.2\build\netstandard2.0\Microsoft.ML.OnnxRuntime.props')" />
+  <Import Project="packages\OpenCvSharp4.runtime.win.4.10.0.20241108\build\netstandard\OpenCvSharp4.runtime.win.props" Condition="Exists('packages\OpenCvSharp4.runtime.win.4.10.0.20241108\build\netstandard\OpenCvSharp4.runtime.win.props')" />
+  <Import Project="packages\EntityFramework.6.4.4\build\EntityFramework.props" Condition="Exists('packages\EntityFramework.6.4.4\build\EntityFramework.props')" />
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{52AE9B6B-1595-49DD-A092-2241301F0D0C}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>AegentVMS</RootNamespace>
+    <AssemblyName>AegentVMS</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <Deterministic>true</Deterministic>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+    <TargetFrameworkProfile />
+    <IsWebBootstrapper>false</IsWebBootstrapper>
+    <PublishUrl>publish\</PublishUrl>
+    <Install>true</Install>
+    <InstallFrom>Disk</InstallFrom>
+    <UpdateEnabled>false</UpdateEnabled>
+    <UpdateMode>Foreground</UpdateMode>
+    <UpdateInterval>7</UpdateInterval>
+    <UpdateIntervalUnits>Days</UpdateIntervalUnits>
+    <UpdatePeriodically>false</UpdatePeriodically>
+    <UpdateRequired>false</UpdateRequired>
+    <MapFileExtensions>true</MapFileExtensions>
+    <ApplicationRevision>0</ApplicationRevision>
+    <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
+    <UseApplicationTrust>false</UseApplicationTrust>
+    <BootstrapperEnabled>true</BootstrapperEnabled>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>x64</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationIcon>AT_favicon.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="AegentCommonLibrary, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\Release\Version2\AegentCommonLibrary\bin\Release\AegentCommonLibrary.dll</HintPath>
+    </Reference>
+    <Reference Include="AegentDataLibrary, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\AI_Changes\AegentDataLibrary\bin\Release\AegentDataLibrary.dll</HintPath>
+    </Reference>
+    <Reference Include="AegentGarbleLibrary">
+      <HintPath>..\..\AI_Changes\AegentCommonLibrary\bin\Release\AegentGarbleLibrary.dll</HintPath>
+    </Reference>
+    <Reference Include="Azure.Core">
+      <HintPath>..\..\AEGENT\AegentCamApp\01272025\AegentCamApp\AegentCamApp\bin\Debug\Azure.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Azure.Storage.Blobs">
+      <HintPath>..\..\AEGENT\AegentCamApp\01272025\AegentCamApp\AegentCamApp\bin\Debug\Azure.Storage.Blobs.dll</HintPath>
+    </Reference>
+    <Reference Include="Azure.Storage.Common">
+      <HintPath>..\..\AEGENT\AegentCamApp\01272025\AegentCamApp\AegentCamApp\bin\Debug\Azure.Storage.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="ComponentFactory.Krypton.Docking">
+      <HintPath>..\..\Krypton_DLL\ComponentFactory.Krypton.Docking.dll</HintPath>
+    </Reference>
+    <Reference Include="ComponentFactory.Krypton.Navigator">
+      <HintPath>..\..\Krypton_DLL\ComponentFactory.Krypton.Navigator.dll</HintPath>
+    </Reference>
+    <Reference Include="ComponentFactory.Krypton.Ribbon">
+      <HintPath>..\..\Krypton_DLL\ComponentFactory.Krypton.Ribbon.dll</HintPath>
+    </Reference>
+    <Reference Include="ComponentFactory.Krypton.Toolkit">
+      <HintPath>..\..\Krypton_DLL\ComponentFactory.Krypton.Toolkit.dll</HintPath>
+    </Reference>
+    <Reference Include="ComponentFactory.Krypton.Workspace">
+      <HintPath>..\..\Krypton_DLL\ComponentFactory.Krypton.Workspace.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>packages\EntityFramework.6.4.4\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>packages\EntityFramework.6.4.4\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="Interop.PortableDeviceApiLib">
+      <HintPath>..\..\AEGENT\AegentCamApp\01272025\AegentCamApp\AegentCamApp\obj\Debug\Interop.PortableDeviceApiLib.dll</HintPath>
+      <EmbedInteropTypes>True</EmbedInteropTypes>
+    </Reference>
+    <Reference Include="Interop.PortableDeviceTypesLib">
+      <HintPath>..\..\AEGENT\AegentCamApp\01272025\AegentCamApp\AegentCamApp\obj\Debug\Interop.PortableDeviceTypesLib.dll</HintPath>
+      <EmbedInteropTypes>True</EmbedInteropTypes>
+    </Reference>
+    <Reference Include="Interop.WMPLib, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>packages\WMPLib.1.0.0\lib\Interop.WMPLib.dll</HintPath>
+      <EmbedInteropTypes>True</EmbedInteropTypes>
+    </Reference>
+    <Reference Include="LibVLCSharp, Version=3.9.2.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>packages\LibVLCSharp.3.9.2\lib\net471\LibVLCSharp.dll</HintPath>
+    </Reference>
+    <Reference Include="LibVLCSharp.WinForms, Version=3.9.2.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>packages\LibVLCSharp.WinForms.3.9.2\lib\net40\LibVLCSharp.WinForms.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=9.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Bcl.AsyncInterfaces.9.0.1\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.HashCode, Version=1.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Bcl.HashCode.1.1.1\lib\net461\Microsoft.Bcl.HashCode.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions, Version=8.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Extensions.DependencyInjection.Abstractions.8.0.0\lib\net462\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions, Version=8.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Extensions.Logging.Abstractions.8.0.0\lib\net462\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.ML.OnnxRuntime, Version=1.23.2.0, Culture=neutral, PublicKeyToken=f27f157f0a5b7bb6, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.ML.OnnxRuntime.Managed.1.23.2\lib\netstandard2.0\Microsoft.ML.OnnxRuntime.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Web.WebView2.Core, Version=1.0.3595.46, Culture=neutral, PublicKeyToken=2a8ab48044d2601e, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Web.WebView2.1.0.3595.46\lib\net462\Microsoft.Web.WebView2.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Web.WebView2.WinForms, Version=1.0.3595.46, Culture=neutral, PublicKeyToken=2a8ab48044d2601e, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Web.WebView2.1.0.3595.46\lib\net462\Microsoft.Web.WebView2.WinForms.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Web.WebView2.Wpf, Version=1.0.3595.46, Culture=neutral, PublicKeyToken=2a8ab48044d2601e, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Web.WebView2.1.0.3595.46\lib\net462\Microsoft.Web.WebView2.Wpf.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Win32.Registry, Version=4.1.3.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Win32.Registry.4.7.0\lib\net461\Microsoft.Win32.Registry.dll</HintPath>
+    </Reference>
+    <Reference Include="NAudio, Version=2.2.1.0, Culture=neutral, PublicKeyToken=e279aa5131008a41, processorArchitecture=MSIL">
+      <HintPath>packages\NAudio.2.2.1\lib\net472\NAudio.dll</HintPath>
+    </Reference>
+    <Reference Include="NAudio.Asio, Version=2.2.1.0, Culture=neutral, PublicKeyToken=e279aa5131008a41, processorArchitecture=MSIL">
+      <HintPath>packages\NAudio.Asio.2.2.1\lib\netstandard2.0\NAudio.Asio.dll</HintPath>
+    </Reference>
+    <Reference Include="NAudio.Core, Version=2.2.1.0, Culture=neutral, PublicKeyToken=e279aa5131008a41, processorArchitecture=MSIL">
+      <HintPath>packages\NAudio.Core.2.2.1\lib\netstandard2.0\NAudio.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="NAudio.Midi, Version=2.2.1.0, Culture=neutral, PublicKeyToken=e279aa5131008a41, processorArchitecture=MSIL">
+      <HintPath>packages\NAudio.Midi.2.2.1\lib\netstandard2.0\NAudio.Midi.dll</HintPath>
+    </Reference>
+    <Reference Include="NAudio.Wasapi, Version=2.2.1.0, Culture=neutral, PublicKeyToken=e279aa5131008a41, processorArchitecture=MSIL">
+      <HintPath>packages\NAudio.Wasapi.2.2.1\lib\netstandard2.0\NAudio.Wasapi.dll</HintPath>
+    </Reference>
+    <Reference Include="NAudio.WinForms, Version=2.2.1.0, Culture=neutral, PublicKeyToken=e279aa5131008a41, processorArchitecture=MSIL">
+      <HintPath>packages\NAudio.WinForms.2.2.1\lib\net472\NAudio.WinForms.dll</HintPath>
+    </Reference>
+    <Reference Include="NAudio.WinMM, Version=2.2.1.0, Culture=neutral, PublicKeyToken=e279aa5131008a41, processorArchitecture=MSIL">
+      <HintPath>packages\NAudio.WinMM.2.2.1\lib\netstandard2.0\NAudio.WinMM.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\AegentVMSCamApp\AegentVMSCamApp\bin\Debug\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json.Bson">
+      <HintPath>..\..\AEGENT\AegentCamApp\01272025\AegentCamApp\AegentCamApp\bin\Debug\Newtonsoft.Json.Bson.dll</HintPath>
+    </Reference>
+    <Reference Include="Npgsql, Version=8.0.7.0, Culture=neutral, PublicKeyToken=5d8b90d52f46fda7, processorArchitecture=MSIL">
+      <HintPath>packages\Npgsql.8.0.7\lib\netstandard2.0\Npgsql.dll</HintPath>
+    </Reference>
+    <Reference Include="OpenCvSharp">
+      <HintPath>..\..\AEGENT\AegentCamApp\01272025\AegentCamApp\AegentCamApp\bin\Debug\OpenCvSharp.dll</HintPath>
+    </Reference>
+    <Reference Include="OpenCvSharp.Extensions">
+      <HintPath>..\..\AEGENT\AegentCamApp\01272025\AegentCamApp\AegentCamApp\bin\Debug\OpenCvSharp.Extensions.dll</HintPath>
+    </Reference>
+    <Reference Include="OpenCvSharp.WpfExtensions">
+      <HintPath>..\..\AEGENT\AegentCamApp\01272025\AegentCamApp\AegentCamApp\bin\Debug\OpenCvSharp.WpfExtensions.dll</HintPath>
+    </Reference>
+    <Reference Include="Renci.SshNet">
+      <HintPath>..\..\AEGENT\AegentCamApp\01272025\AegentCamApp\AegentCamApp\bin\Debug\Renci.SshNet.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Collections.Immutable, Version=8.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>packages\System.Collections.Immutable.8.0.0\lib\net462\System.Collections.Immutable.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Diagnostics.DiagnosticSource, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Diagnostics.DiagnosticSource.8.0.0\lib\net462\System.Diagnostics.DiagnosticSource.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Drawing.Common, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Drawing.Common.8.0.0\lib\net462\System.Drawing.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.IO.Hashing">
+      <HintPath>..\..\AEGENT\AegentCamApp\01272025\AegentCamApp\AegentCamApp\bin\Debug\System.IO.Hashing.dll</HintPath>
+    </Reference>
+    <Reference Include="System.IO.Pipelines, Version=9.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.IO.Pipelines.9.0.1\lib\net462\System.IO.Pipelines.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Management" />
+    <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Memory.Data">
+      <HintPath>..\..\AEGENT\AegentCamApp\01272025\AegentCamApp\AegentCamApp\bin\Debug\System.Memory.Data.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Http.Formatting, Version=5.2.7.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\AEGENT\AegentCamApp\01272025\AegentCamApp\AegentCamApp\bin\Debug\System.Net.Http.Formatting.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>packages\System.Numerics.Vectors.4.5.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>packages\System.Runtime.CompilerServices.Unsafe.6.0.0\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Security.AccessControl, Version=4.1.3.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>packages\System.Security.AccessControl.4.7.0\lib\net461\System.Security.AccessControl.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Security.Principal.Windows, Version=4.1.3.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>packages\System.Security.Principal.Windows.4.7.0\lib\net461\System.Security.Principal.Windows.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Text.Encodings.Web, Version=9.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Text.Encodings.Web.9.0.1\lib\net462\System.Text.Encodings.Web.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Text.Json, Version=9.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Text.Json.9.0.1\lib\net462\System.Text.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading.Channels, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Threading.Channels.8.0.0\lib\net462\System.Threading.Channels.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ValueTuple, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.ValueTuple.4.5.0\lib\net47\System.ValueTuple.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Deployment" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+    <Reference Include="Vlc.DotNet.Core, Version=3.1.0.0, Culture=neutral, PublicKeyToken=84529da31f4eb963, processorArchitecture=MSIL">
+      <HintPath>packages\Vlc.DotNet.Core.3.1.0\lib\net45\Vlc.DotNet.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Vlc.DotNet.Core.Interops, Version=3.1.0.0, Culture=neutral, PublicKeyToken=84529da31f4eb963, processorArchitecture=MSIL">
+      <HintPath>packages\Vlc.DotNet.Core.Interops.3.1.0\lib\net45\Vlc.DotNet.Core.Interops.dll</HintPath>
+    </Reference>
+    <Reference Include="Vlc.DotNet.Forms, Version=3.1.0.0, Culture=neutral, PublicKeyToken=84529da31f4eb963, processorArchitecture=MSIL">
+      <HintPath>packages\Vlc.DotNet.Forms.3.1.0\lib\net45\Vlc.DotNet.Forms.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="AddDocument.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AddDocument.Designer.cs">
+      <DependentUpon>AddDocument.cs</DependentUpon>
+    </Compile>
+    <Compile Include="AISettings.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AISettings.Designer.cs">
+      <DependentUpon>AISettings.cs</DependentUpon>
+    </Compile>
+    <Compile Include="AddTypePopup.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AddTypePopup.Designer.cs">
+      <DependentUpon>AddTypePopup.cs</DependentUpon>
+    </Compile>
+    <Compile Include="AlertDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AlertDialog.Designer.cs">
+      <DependentUpon>AlertDialog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="BAL\AegentBusinessAccess.cs" />
+    <Compile Include="BAL\ClsBusinessData.cs" />
+    <Compile Include="BAL\ClsCameraSettings.cs" />
+    <Compile Include="BAL\IAegentBusinessAccess.cs" />
+    <Compile Include="BAL\IAegentFileAccess.cs" />
+    <Compile Include="BAL\IAegentFileUploadProcess.cs" />
+    <Compile Include="BAL\ClsAPICallHelper.cs" />
+    <Compile Include="ChangePassword.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ChangePassword.Designer.cs">
+      <DependentUpon>ChangePassword.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Common\ClsCommon.cs" />
+    <Compile Include="Common\AegentConstants.cs" />
+    <Compile Include="CompanyResourceSetting.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>CompanyResourceSetting.resx</DependentUpon>
+    </Compile>
+    <Compile Include="CustomerDetails.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CustomerDetails.Designer.cs">
+      <DependentUpon>CustomerDetails.cs</DependentUpon>
+    </Compile>
+    <Compile Include="CustomerSettings.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CustomerSettings.Designer.cs">
+      <DependentUpon>CustomerSettings.cs</DependentUpon>
+    </Compile>
+    <Compile Include="CustomFields.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CustomFields.Designer.cs">
+      <DependentUpon>CustomFields.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Common\SecurityFactory.cs" />
+    <Compile Include="EditDevice.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="EditDevice.Designer.cs">
+      <DependentUpon>EditDevice.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FITT360.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FITT360.Designer.cs">
+      <DependentUpon>FITT360.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GatewayWifiScanner.cs" />
+    <Compile Include="GenerateDeviceList.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="GenerateDeviceList.Designer.cs">
+      <DependentUpon>GenerateDeviceList.cs</DependentUpon>
+    </Compile>
+    <Compile Include="P3000QRSetup.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="P3000QRSetup.Designer.cs">
+      <DependentUpon>P3000QRSetup.cs</DependentUpon>
+    </Compile>
+    <Compile Include="P3000Setup.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="P3000Setup.Designer.cs">
+      <DependentUpon>P3000Setup.cs</DependentUpon>
+    </Compile>
+    <Compile Include="P3000SetupFeatureForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="P3000SetupFeatureForm.Designer.cs">
+      <DependentUpon>P3000SetupFeatureForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="P3000SetupIPForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="P3000SetupIPForm.Designer.cs">
+      <DependentUpon>P3000SetupIPForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="PlayAIVideo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="PlayAIVideo.Designer.cs">
+      <DependentUpon>PlayAIVideo.cs</DependentUpon>
+    </Compile>
+    <Compile Include="RenewCustomerKey.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="RenewCustomerKey.Designer.cs">
+      <DependentUpon>RenewCustomerKey.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FormLoading.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormLoading.Designer.cs">
+      <DependentUpon>FormLoading.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ICleanupForm.cs" />
+    <Compile Include="ReviewVideo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ReviewVideo.Designer.cs">
+      <DependentUpon>ReviewVideo.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SearchDeviceList.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SearchDeviceList.Designer.cs">
+      <DependentUpon>SearchDeviceList.cs</DependentUpon>
+    </Compile>
+    <Compile Include="LiveDetails.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="LiveDetails.Designer.cs">
+      <DependentUpon>LiveDetails.cs</DependentUpon>
+    </Compile>
+    <Compile Include="DeviceRegistration.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="DeviceRegistration.Designer.cs">
+      <DependentUpon>DeviceRegistration.cs</DependentUpon>
+    </Compile>
+    <Compile Include="EditUser.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="EditUser.Designer.cs">
+      <DependentUpon>EditUser.cs</DependentUpon>
+    </Compile>
+    <Compile Include="EditVideoForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="EditVideoForm.Designer.cs">
+      <DependentUpon>EditVideoForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ForgotPassword.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ForgotPassword.Designer.cs">
+      <DependentUpon>ForgotPassword.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GroupList.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="GroupList.Designer.cs">
+      <DependentUpon>GroupList.cs</DependentUpon>
+    </Compile>
+    <Compile Include="HomeForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="HomeForm.Designer.cs">
+      <DependentUpon>HomeForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ImportVideosFromDevice.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ImportVideosFromDevice.Designer.cs">
+      <DependentUpon>ImportVideosFromDevice.cs</DependentUpon>
+    </Compile>
+    <Compile Include="IssueDevice.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="IssueDevice.Designer.cs">
+      <DependentUpon>IssueDevice.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Login.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Login.Designer.cs">
+      <DependentUpon>Login.cs</DependentUpon>
+    </Compile>
+    <Compile Include="MapUserAccess.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="MapUserAccess.Designer.cs">
+      <DependentUpon>MapUserAccess.cs</DependentUpon>
+    </Compile>
+    <Compile Include="NotesPopup.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="NotesPopup.Designer.cs">
+      <DependentUpon>NotesPopup.cs</DependentUpon>
+    </Compile>
+    <Compile Include="PictureView.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="PictureView.Designer.cs">
+      <DependentUpon>PictureView.cs</DependentUpon>
+    </Compile>
+    <Compile Include="PortableDevices\PortableDevice.cs" />
+    <Compile Include="PortableDevices\PortableDeviceCollection.cs" />
+    <Compile Include="PortableDevices\PortableDeviceFile.cs" />
+    <Compile Include="PortableDevices\PortableDeviceFolder.cs" />
+    <Compile Include="PortableDevices\PortableDeviceObject.cs" />
+    <Compile Include="PortableDevices\PortabelDeviceManager.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="ReceiveDevice.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ReceiveDevice.Designer.cs">
+      <DependentUpon>ReceiveDevice.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ReserveGroupAdd.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ReserveGroupAdd.Designer.cs">
+      <DependentUpon>ReserveGroupAdd.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ReserveNotesPopup.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ReserveNotesPopup.Designer.cs">
+      <DependentUpon>ReserveNotesPopup.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ReserveVideo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ReserveVideo.Designer.cs">
+      <DependentUpon>ReserveVideo.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ReserveVideoEdit.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ReserveVideoEdit.Designer.cs">
+      <DependentUpon>ReserveVideoEdit.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SearchDevice.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SearchDevice.Designer.cs">
+      <DependentUpon>SearchDevice.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SearchLog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SearchLog.Designer.cs">
+      <DependentUpon>SearchLog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="PlayVideo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="PlayVideo.Designer.cs">
+      <DependentUpon>PlayVideo.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SearchReserveVideo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SearchReserveVideo.Designer.cs">
+      <DependentUpon>SearchReserveVideo.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SearchUser.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SearchUser.Designer.cs">
+      <DependentUpon>SearchUser.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SearchAdvanceVideo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SearchAdvanceVideo.Designer.cs">
+      <DependentUpon>SearchAdvanceVideo.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SearchVideo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SearchVideo.Designer.cs">
+      <DependentUpon>SearchVideo.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SelectDevice.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SelectDevice.Designer.cs">
+      <DependentUpon>SelectDevice.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Settings.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Settings.Designer.cs">
+      <DependentUpon>Settings.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UserRegistration.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="UserRegistration.Designer.cs">
+      <DependentUpon>UserRegistration.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="AddDocument.resx">
+      <DependentUpon>AddDocument.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="AISettings.resx">
+      <DependentUpon>AISettings.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="AddTypePopup.resx">
+      <DependentUpon>AddTypePopup.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="AlertDialog.resx">
+      <DependentUpon>AlertDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ChangePassword.resx">
+      <DependentUpon>ChangePassword.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="CompanyResourceSetting.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>CompanyResourceSetting.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="CustomerDetails.resx">
+      <DependentUpon>CustomerDetails.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="CustomerSettings.resx">
+      <DependentUpon>CustomerSettings.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="CustomFields.resx">
+      <DependentUpon>CustomFields.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="EditDevice.resx">
+      <DependentUpon>EditDevice.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FITT360.resx">
+      <DependentUpon>FITT360.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="GenerateDeviceList.resx">
+      <DependentUpon>GenerateDeviceList.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="P3000QRSetup.resx">
+      <DependentUpon>P3000QRSetup.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="P3000Setup.resx">
+      <DependentUpon>P3000Setup.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="P3000SetupFeatureForm.resx">
+      <DependentUpon>P3000SetupFeatureForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="P3000SetupIPForm.resx">
+      <DependentUpon>P3000SetupIPForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="PlayAIVideo.resx">
+      <DependentUpon>PlayAIVideo.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="RenewCustomerKey.resx">
+      <DependentUpon>RenewCustomerKey.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FormLoading.resx">
+      <DependentUpon>FormLoading.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ReviewVideo.resx">
+      <DependentUpon>ReviewVideo.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SearchDeviceList.resx">
+      <DependentUpon>SearchDeviceList.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="LiveDetails.resx">
+      <DependentUpon>LiveDetails.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="DeviceRegistration.resx">
+      <DependentUpon>DeviceRegistration.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="EditUser.resx">
+      <DependentUpon>EditUser.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="EditVideoForm.resx">
+      <DependentUpon>EditVideoForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ForgotPassword.resx">
+      <DependentUpon>ForgotPassword.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="GroupList.resx">
+      <DependentUpon>GroupList.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="HomeForm.resx">
+      <DependentUpon>HomeForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ImportVideosFromDevice.resx">
+      <DependentUpon>ImportVideosFromDevice.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="IssueDevice.resx">
+      <DependentUpon>IssueDevice.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Login.resx">
+      <DependentUpon>Login.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="MapUserAccess.resx">
+      <DependentUpon>MapUserAccess.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="NotesPopup.resx">
+      <DependentUpon>NotesPopup.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="PictureView.resx">
+      <DependentUpon>PictureView.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+      <DesignTime>True</DesignTime>
+    </Compile>
+    <EmbeddedResource Include="ReceiveDevice.resx">
+      <DependentUpon>ReceiveDevice.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ReserveGroupAdd.resx">
+      <DependentUpon>ReserveGroupAdd.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ReserveNotesPopup.resx">
+      <DependentUpon>ReserveNotesPopup.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ReserveVideo.resx">
+      <DependentUpon>ReserveVideo.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ReserveVideoEdit.resx">
+      <DependentUpon>ReserveVideoEdit.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SearchDevice.resx">
+      <DependentUpon>SearchDevice.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SearchLog.resx">
+      <DependentUpon>SearchLog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="PlayVideo.resx">
+      <DependentUpon>PlayVideo.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SearchReserveVideo.resx">
+      <DependentUpon>SearchReserveVideo.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SearchUser.resx">
+      <DependentUpon>SearchUser.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SearchAdvanceVideo.resx">
+      <DependentUpon>SearchAdvanceVideo.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SearchVideo.resx">
+      <DependentUpon>SearchVideo.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SelectDevice.resx">
+      <DependentUpon>SelectDevice.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Settings.resx">
+      <DependentUpon>Settings.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserRegistration.resx">
+      <DependentUpon>UserRegistration.cs</DependentUpon>
+    </EmbeddedResource>
+    <None Include="App_data\Aegent_Empty_DB.db" />
+    <None Include="packages.config" />
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <WCFMetadata Include="Connected Services\" />
+  </ItemGroup>
+  <ItemGroup>
+    <COMReference Include="PortableDeviceApiLib">
+      <Guid>{1F001332-1A57-4934-BE31-AFFC99F4EE0A}</Guid>
+      <VersionMajor>1</VersionMajor>
+      <VersionMinor>0</VersionMinor>
+      <Lcid>0</Lcid>
+      <WrapperTool>tlbimp</WrapperTool>
+      <Isolated>False</Isolated>
+      <EmbedInteropTypes>True</EmbedInteropTypes>
+    </COMReference>
+    <COMReference Include="PortableDeviceClassExtension">
+      <Guid>{C0FFA723-FF4C-4983-8565-66D78E73036E}</Guid>
+      <VersionMajor>1</VersionMajor>
+      <VersionMinor>0</VersionMinor>
+      <Lcid>0</Lcid>
+      <WrapperTool>tlbimp</WrapperTool>
+      <Isolated>False</Isolated>
+      <EmbedInteropTypes>True</EmbedInteropTypes>
+    </COMReference>
+    <COMReference Include="PortableDeviceConnectApiLib">
+      <Guid>{8FE73967-AAE2-4D77-9921-0C4962631056}</Guid>
+      <VersionMajor>1</VersionMajor>
+      <VersionMinor>0</VersionMinor>
+      <Lcid>0</Lcid>
+      <WrapperTool>tlbimp</WrapperTool>
+      <Isolated>False</Isolated>
+      <EmbedInteropTypes>True</EmbedInteropTypes>
+    </COMReference>
+    <COMReference Include="PortableDeviceTypesLib">
+      <Guid>{2B00BA2F-E750-4BEB-9235-97142EDE1D3E}</Guid>
+      <VersionMajor>1</VersionMajor>
+      <VersionMinor>0</VersionMinor>
+      <Lcid>0</Lcid>
+      <WrapperTool>tlbimp</WrapperTool>
+      <Isolated>False</Isolated>
+      <EmbedInteropTypes>True</EmbedInteropTypes>
+    </COMReference>
+    <COMReference Include="WMPLib">
+      <Guid>{6BF52A50-394A-11D3-B153-00C04F79FAA6}</Guid>
+      <VersionMajor>1</VersionMajor>
+      <VersionMinor>0</VersionMinor>
+      <Lcid>0</Lcid>
+      <WrapperTool>tlbimp</WrapperTool>
+      <Isolated>False</Isolated>
+      <EmbedInteropTypes>True</EmbedInteropTypes>
+    </COMReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\playbutton.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\videopausebutton.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\icons8-edit-30.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Images\fullscreen.png" />
+    <Content Include="Images\screen.png" />
+    <Content Include="LFRound.ico" />
+    <Content Include="Resources\close.png" />
+    <None Include="Resources\loader.gif" />
+    <None Include="Resources\refresh.png" />
+    <None Include="Resources\qrcode.png" />
+    <None Include="Resources\transformer.png" />
+    <None Include="Resources\logout-24.png" />
+    <None Include="Resources\menu.png" />
+    <None Include="Resources\logoutrounded.png" />
+    <None Include="Resources\password.png" />
+    <None Include="Resources\downarrow.png" />
+    <None Include="Resources\down.png" />
+    <None Include="Resources\delete.png" />
+    <None Include="Resources\device.png" />
+    <Content Include="Resources\edit-folder.png" />
+    <None Include="Resources\icons8-information-30.png" />
+    <None Include="Resources\iconcamera.png" />
+    <None Include="Resources\Fadingsquares.gif" />
+    <None Include="Resources\facial-redact.png" />
+    <Content Include="Resources\LiveVideoGreen.png" />
+    <Content Include="Resources\LiveVideoGrey.png" />
+    <Content Include="Resources\LiveVideoRed.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="DAL\" />
+  </ItemGroup>
+  <ItemGroup>
+    <BootstrapperPackage Include=".NETFramework,Version=v4.8">
+      <Visible>False</Visible>
+      <ProductName>Microsoft .NET Framework 4.8 %28x86 and x64%29</ProductName>
+      <Install>true</Install>
+    </BootstrapperPackage>
+    <BootstrapperPackage Include="Microsoft.Net.Framework.3.5.SP1">
+      <Visible>False</Visible>
+      <ProductName>.NET Framework 3.5 SP1</ProductName>
+      <Install>false</Install>
+    </BootstrapperPackage>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('packages\EntityFramework.6.4.4\build\EntityFramework.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\EntityFramework.6.4.4\build\EntityFramework.props'))" />
+    <Error Condition="!Exists('packages\EntityFramework.6.4.4\build\EntityFramework.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\EntityFramework.6.4.4\build\EntityFramework.targets'))" />
+    <Error Condition="!Exists('packages\OpenCvSharp4.runtime.win.4.10.0.20241108\build\netstandard\OpenCvSharp4.runtime.win.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\OpenCvSharp4.runtime.win.4.10.0.20241108\build\netstandard\OpenCvSharp4.runtime.win.props'))" />
+    <Error Condition="!Exists('packages\VideoLAN.LibVLC.Windows.3.0.21\build\VideoLAN.LibVLC.Windows.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\VideoLAN.LibVLC.Windows.3.0.21\build\VideoLAN.LibVLC.Windows.targets'))" />
+    <Error Condition="!Exists('packages\Microsoft.Web.WebView2.1.0.3595.46\build\Microsoft.Web.WebView2.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.Web.WebView2.1.0.3595.46\build\Microsoft.Web.WebView2.targets'))" />
+  </Target>
+  <Import Project="packages\EntityFramework.6.4.4\build\EntityFramework.targets" Condition="Exists('packages\EntityFramework.6.4.4\build\EntityFramework.targets')" />
+  <Import Project="packages\VideoLAN.LibVLC.Windows.3.0.21\build\VideoLAN.LibVLC.Windows.targets" Condition="Exists('packages\VideoLAN.LibVLC.Windows.3.0.21\build\VideoLAN.LibVLC.Windows.targets')" />
+  <Import Project="packages\Microsoft.Web.WebView2.1.0.3595.46\build\Microsoft.Web.WebView2.targets" Condition="Exists('packages\Microsoft.Web.WebView2.1.0.3595.46\build\Microsoft.Web.WebView2.targets')" />
+  <Import Project="packages\Microsoft.ML.OnnxRuntime.Managed.1.23.2\build\netstandard2.0\Microsoft.ML.OnnxRuntime.Managed.targets" Condition="Exists('packages\Microsoft.ML.OnnxRuntime.Managed.1.23.2\build\netstandard2.0\Microsoft.ML.OnnxRuntime.Managed.targets')" />
+  <Import Project="packages\Microsoft.ML.OnnxRuntime.1.23.2\build\netstandard2.0\Microsoft.ML.OnnxRuntime.targets" Condition="Exists('packages\Microsoft.ML.OnnxRuntime.1.23.2\build\netstandard2.0\Microsoft.ML.OnnxRuntime.targets')" />
+</Project>

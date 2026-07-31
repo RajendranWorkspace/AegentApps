@@ -1,0 +1,78 @@
+<Window x:Class="AegentVMS.WPF.Windows.IssueDeviceWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:common="clr-namespace:AegentVMS.WPF.Common"
+        Title="Issue Device - AegentVMS"
+        Width="520" Height="400"
+        MinWidth="440" MinHeight="360"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{DynamicResource PrimaryBgBrush}"
+        Loaded="Window_Loaded">
+
+    <DockPanel>
+
+        <!-- ── Blue header ── -->
+        <Border DockPanel.Dock="Top"
+                Style="{StaticResource WindowHeader}">
+            <TextBlock x:Name="lblHeaderIssueDevice"
+                       Text="Issue Device"
+                       Style="{StaticResource WindowTitle}"/>
+        </Border>
+
+        <!-- ── Bottom buttons ── -->
+        <Border DockPanel.Dock="Bottom"
+                Style="{StaticResource ActionBar}">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button x:Name="btnSubmit" Content="Issue Device"
+                        Style="{StaticResource PrimaryButton}"
+                        Height="36" Padding="20,0" Margin="0,0,12,0"
+                        Click="btnSubmit_Click"/>
+                <Button x:Name="btnCancel" Content="Cancel"
+                        Style="{StaticResource DangerButton}"
+                        Height="36" Padding="20,0"
+                        Click="btnCancel_Click"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ── Form body ── -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="28,20,28,20">
+            <StackPanel>
+
+                <!-- Camera -->
+                <TextBlock x:Name="lblCamera" Text="Camera"
+                           Style="{StaticResource FieldLabel}"/>
+                <ComboBox x:Name="cbCamera"
+                          Height="34" Margin="0,0,0,18"
+                          Padding="8,0" VerticalContentAlignment="Center">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding DeviceName}"
+                                       Padding="4,0" VerticalAlignment="Center"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <!-- User -->
+                <TextBlock x:Name="lblUser" Text="User"
+                           Style="{StaticResource FieldLabel}"/>
+                <ComboBox x:Name="cbUser"
+                          Height="34" Margin="0,0,0,18"
+                          Padding="8,0" VerticalContentAlignment="Center">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding FullName}"
+                                       Padding="4,0" VerticalAlignment="Center"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <!-- Start Date -->
+                <TextBlock x:Name="lblStartDate" Text="Start Date"
+                           Style="{StaticResource FieldLabel}"/>
+                <common:DateTimePicker x:Name="dtpStartDate" Height="34"/>
+
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

@@ -1,0 +1,518 @@
+<Window x:Class="AegentVMS.WPF.Windows.DeviceDiscoveryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Device Discovery"
+        Width="1340" Height="780"
+        MinWidth="980" MinHeight="620"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource PrimaryBgBrush}"
+        Loaded="Window_Loaded"
+        Closing="Window_Closing">
+
+    <Window.Resources>
+        <!-- Section header (accent-coloured, uppercase-style) -->
+        <Style x:Key="SectionHeader" TargetType="TextBlock">
+            <Setter Property="FontSize"   Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource InfoBrush}"/>
+        </Style>
+
+        <!-- Detail field label -->
+        <Style x:Key="DetailLabel" TargetType="TextBlock">
+            <Setter Property="FontSize"   Value="10"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+            <Setter Property="Margin"     Value="0,0,0,3"/>
+        </Style>
+
+        <!-- Detail field value -->
+        <Style x:Key="DetailValue" TargetType="TextBlock">
+            <Setter Property="FontSize"     Value="13"/>
+            <Setter Property="Foreground"   Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+
+        <!-- Device list items -->
+        <Style TargetType="ListBoxItem">
+            <Setter Property="Padding"         Value="10,8"/>
+            <Setter Property="Background"      Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="BorderBrush"     Value="{DynamicResource DividerBrush}"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource NavHoverBrush}"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background"  Value="{DynamicResource NavActiveBrush}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource NavActiveBorderBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>  <!-- 0: banner -->
+            <RowDefinition Height="Auto"/>  <!-- 1: toolbar -->
+            <RowDefinition Height="Auto"/>  <!-- 2: scanning chips -->
+            <RowDefinition Height="*"/>     <!-- 3: body -->
+            <RowDefinition Height="Auto"/>  <!-- 4: status bar -->
+        </Grid.RowDefinitions>
+
+        <!-- ── Row 0 : Banner ─────────────────────────────────────────────── -->
+        <Border Grid.Row="0" Background="{DynamicResource HeaderBgBrush}" Padding="20,16">
+            <StackPanel Orientation="Horizontal">
+                <Ellipse Width="36" Height="36" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="lblBannerTitle" Text="ONVIF Device Discovery"
+                               FontSize="17" FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock x:Name="lblBannerSubtitle"
+                               Text="Discover and inspect ONVIF cameras, P3000 devices and other network hosts"
+                               FontSize="12" Margin="0,2,0,0"
+                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- ── Row 1 : Toolbar ────────────────────────────────────────────── -->
+        <Border Grid.Row="1" Background="{DynamicResource CardBgBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1"
+                Padding="16,10">
+            <DockPanel>
+                <!-- Right side: Export / Clear -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="btnExportCsv" Content="📄  Export CSV"
+                            Style="{StaticResource PrimaryButton}"
+                            Height="36" Padding="14,0" Margin="0,0,8,0"
+                            Click="btnExportCsv_Click"/>
+                    <Button x:Name="btnClear" Content="🗑  Clear"
+                            Style="{StaticResource DangerButton}"
+                            Height="36" Padding="14,0"
+                            Click="btnClear_Click"/>
+                </StackPanel>
+
+                <!-- Left side: Discover / Stop / Timeout -->
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="btnDiscover" Content="🔍  Discover Devices"
+                            Style="{StaticResource PrimaryButton}"
+                            Height="36" Padding="16,0" Margin="0,0,8,0"
+                            Click="btnDiscover_Click"/>
+                    <Button x:Name="btnStop" Content="⏹  Stop"
+                            Style="{StaticResource DangerButton}"
+                            Height="36" Padding="14,0" Margin="0,0,20,0"
+                            IsEnabled="False"
+                            Click="btnStop_Click"/>
+                    <TextBlock x:Name="lblTimeout" Text="Timeout:"
+                               FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"
+                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    <ComboBox x:Name="cbTimeout" Width="90" Height="34" VerticalAlignment="Center"
+                              SelectionChanged="cbTimeout_SelectionChanged">
+                        <ComboBoxItem Content="3 sec"/>
+                        <ComboBoxItem Content="5 sec"/>
+                        <ComboBoxItem Content="10 sec"/>
+                        <ComboBoxItem Content="15 sec" IsSelected="True"/>
+                    </ComboBox>
+
+                    <!-- Manual IP-range scan — reaches VPN / routed subnets that
+                         multicast WS-Discovery and the gateway subnet sweep cannot. -->
+                    <TextBlock x:Name="lblIpRange" Text="IP range:"
+                               FontSize="13" VerticalAlignment="Center" Margin="20,0,8,0"
+                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    <Grid VerticalAlignment="Center">
+                        <TextBox x:Name="txtIpRange" Width="180" Height="34"
+                                 VerticalAlignment="Center" VerticalContentAlignment="Center"
+                                 KeyDown="txtIpRange_KeyDown"
+                                 PreviewTextInput="txtIpRange_PreviewTextInput"
+                                 PreviewKeyDown="txtIpRange_PreviewKeyDown"
+                                 DataObject.Pasting="txtIpRange_Pasting"
+                                 ToolTip="Scan a specific subnet or range — use this for cameras behind a VPN.&#10;Examples:&#10;    10.20.20.0/24&#10;    10.20.20.*&#10;    10.20.20.1-254&#10;    10.20.20.175"/>
+                        <!-- Watermark — visible only while the box is empty -->
+                        <TextBlock Text="e.g. 10.20.20.1-254"
+                                   IsHitTestVisible="False"
+                                   VerticalAlignment="Center" Margin="8,0,0,0" FontSize="12"
+                                   Foreground="{DynamicResource TextMutedBrush}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=txtIpRange}" Value="">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                    <Button x:Name="btnScanRange" Content="🛰  Scan Range"
+                            Style="{StaticResource PrimaryButton}"
+                            Height="36" Padding="14,0" Margin="8,0,0,0"
+                            Click="btnScanRange_Click"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ── Row 2 : Per-adapter scanning chips ─────────────────────────── -->
+        <Border x:Name="pnlScanning" Grid.Row="2"
+                Background="{DynamicResource HeaderBgBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1"
+                Padding="16,8" Visibility="Collapsed">
+            <DockPanel>
+                <TextBlock x:Name="lblScanning" DockPanel.Dock="Left" Text="Scanning:" FontSize="12"
+                           Foreground="{DynamicResource TextMutedBrush}"
+                           VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <ItemsControl x:Name="icAdapters">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource SurfaceBgBrush}"
+                                        BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                        CornerRadius="6" Padding="10,5" Margin="0,0,8,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="🖧" FontSize="13" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,8,0"/>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding AdapterName}" FontSize="11" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            <TextBlock Text="{Binding IPAddress}" FontSize="10"
+                                                       Foreground="{DynamicResource TextMutedBrush}"/>
+                                        </StackPanel>
+                                        <TextBlock Text="  →  " FontSize="11" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TextMutedBrush}"/>
+                                        <TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="SemiBold"
+                                                   VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsDone}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- ── Row 3 : Body — device list | details ───────────────────────── -->
+        <Grid Grid.Row="3" Margin="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="340"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left: device list -->
+            <Border Grid.Column="0"
+                    Background="{DynamicResource CardBgBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                    CornerRadius="{DynamicResource MediumRadius}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top"
+                            BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1"
+                            Padding="12,10">
+                        <TextBlock x:Name="lblDeviceCount" Text="0 devices found"
+                                   FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    </Border>
+                    <ListBox x:Name="lstDevices"
+                             Background="Transparent" BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             SelectionChanged="lstDevices_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="9" Height="9" VerticalAlignment="Center" Margin="0,0,8,0">
+                                            <Ellipse.Style>
+                                                <Style TargetType="Ellipse">
+                                                    <Setter Property="Fill" Value="{DynamicResource WarningBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Connected">
+                                                            <Setter Property="Fill" Value="{DynamicResource SuccessBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Error">
+                                                            <Setter Property="Fill" Value="{DynamicResource ErrorBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Ellipse.Style>
+                                        </Ellipse>
+                                        <TextBlock Text="{Binding DisplayName}" FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding SubTitle}" FontSize="11"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               Margin="17,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Status}" FontSize="10"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               Margin="17,1,0,0"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- Right: details -->
+            <Border Grid.Column="2"
+                    Background="{DynamicResource CardBgBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                    CornerRadius="{DynamicResource MediumRadius}">
+                <Grid>
+                    <!-- Placeholder -->
+                    <TextBlock x:Name="lblPlaceholder"
+                               Text="Select a device on the left to inspect its details"
+                               FontSize="13" Foreground="{DynamicResource TextMutedBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                    <!-- Progress overlay while scanning -->
+                    <Grid x:Name="pnlScanOverlay" Visibility="Collapsed"
+                          Background="{DynamicResource OverlayBrush}" Panel.ZIndex="10">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <ProgressBar IsIndeterminate="True" Width="300" Height="20"/>
+                            <TextBlock x:Name="lblScanningMsg" Text="Scanning network, please wait…"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       HorizontalAlignment="Center" Margin="0,8,0,0" FontSize="13"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Detail sections -->
+                    <ScrollViewer x:Name="svDetails" VerticalScrollBarVisibility="Auto"
+                                  Visibility="Collapsed" Padding="16,14">
+                        <StackPanel>
+                            <!-- STREAM PROFILES -->
+                            <Border Background="{DynamicResource SurfaceBgBrush}"
+         BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+         CornerRadius="8" Padding="16,14">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,12">
+                                        <Button x:Name="btnGetStreams" DockPanel.Dock="Right"
+                     Content="Get Streams"
+                     Style="{StaticResource PrimaryButton}"
+                     Height="32" Padding="14,0"
+                     Click="btnGetStreams_Click"/>
+                                        <TextBlock x:Name="lblStreamProfiles" Text="🎞  STREAM PROFILES" Style="{StaticResource SectionHeader}"
+                        VerticalAlignment="Center"/>
+                                    </DockPanel>
+
+                                    <!-- Credentials (most cameras require auth for stream URIs) -->
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                        <TextBlock x:Name="lblOnvifUser" Text="Username:" FontSize="12" VerticalAlignment="Center"
+                        Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,6,0"/>
+                                        <TextBox x:Name="txtOnvifUser" Width="150" Height="30" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="lblOnvifPwd" Text="Password:" FontSize="12" VerticalAlignment="Center"
+                        Foreground="{DynamicResource TextSecondaryBrush}" Margin="14,0,6,0"/>
+                                        <PasswordBox x:Name="pwdOnvif" Width="150" Height="30" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="lblDeviceCredentials" Text="  (device credentials, if required)" FontSize="11" VerticalAlignment="Center"
+                        Foreground="{DynamicResource TextMutedBrush}"/>
+                                    </StackPanel>
+
+                                    <ItemsControl x:Name="icProfiles">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="{DynamicResource InputBgBrush}"
+                             BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                             CornerRadius="6" Padding="12,8" Margin="0,0,0,8">
+                                                    <DockPanel>
+                                                        <Button x:Name="btnPlayStream" DockPanel.Dock="Right"
+                                     Content="{Binding PlayButtonCaption, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                     Style="{StaticResource PrimaryButton}"
+                                     Height="30" Padding="12,0" Margin="10,0,0,0"
+                                     VerticalAlignment="Center"
+                                     ToolTip="{Binding PlayButtonTooltip, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                     Click="btnPlayStream_Click"/>
+                                                        <StackPanel>
+                                                            <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold"
+                                        Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                            <TextBox Text="{Binding StreamUri, Mode=OneWay}" IsReadOnly="True"
+                                      BorderThickness="0" Background="Transparent"
+                                      Foreground="{DynamicResource InfoBrush}"
+                                      FontSize="12" Padding="0" Margin="0,4,0,0"
+                                      TextWrapping="Wrap"/>
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock x:Name="lblProfilesStatus"
+                    Text="Click “Get Streams” to retrieve the RTSP stream URIs."
+                    FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                </StackPanel>
+                            </Border>
+                            <!-- IDENTIFICATION -->
+                            <Border Background="{DynamicResource SurfaceBgBrush}"
+                                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                    CornerRadius="8" Padding="16,14" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock x:Name="lblIdentification" Text="🛈  IDENTIFICATION" Style="{StaticResource SectionHeader}" Margin="0,0,0,12"/>
+                                    <UniformGrid Columns="3">
+                                        <StackPanel Margin="0,0,12,12">
+                                            <TextBlock x:Name="lblManufacturer" Text="MANUFACTURER" Style="{StaticResource DetailLabel}"/>
+                                            <TextBlock x:Name="txtManufacturer" Text="—" Style="{StaticResource DetailValue}"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,12,12">
+                                            <TextBlock x:Name="lblModel" Text="MODEL" Style="{StaticResource DetailLabel}"/>
+                                            <TextBlock x:Name="txtModel" Text="—" Style="{StaticResource DetailValue}"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,0,12">
+                                            <TextBlock x:Name="lblFirmware" Text="FIRMWARE" Style="{StaticResource DetailLabel}"/>
+                                            <TextBlock x:Name="txtFirmware" Text="—" Style="{StaticResource DetailValue}"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,12,0">
+                                            <TextBlock x:Name="lblSerialNumber" Text="SERIAL NUMBER" Style="{StaticResource DetailLabel}"/>
+                                            <TextBlock x:Name="txtSerial" Text="—" Style="{StaticResource DetailValue}"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,12,0">
+                                            <TextBlock x:Name="lblHardwareId" Text="HARDWARE ID" Style="{StaticResource DetailLabel}"/>
+                                            <TextBlock x:Name="txtHardwareId" Text="—" Style="{StaticResource DetailValue}"/>
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock x:Name="lblScopeName" Text="SCOPE / NAME" Style="{StaticResource DetailLabel}"/>
+                                            <TextBlock x:Name="txtScopeName" Text="—" Style="{StaticResource DetailValue}"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,12,12,0">
+                                            <TextBlock x:Name="lblUuid" Text="UUID" Style="{StaticResource DetailLabel}"/>
+                                            <TextBlock x:Name="txtUuid" Text="—" Style="{StaticResource DetailValue}"
+                                                       TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,12,12,0">
+                                            <TextBlock x:Name="lblMacAddress"  Text="MAC ADDRESS" Style="{StaticResource DetailLabel}"/>
+                                            <TextBlock x:Name="txtMac" Text="—" Style="{StaticResource DetailValue}"/>
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- NETWORK & SERVICE URIs -->
+                            <Border Background="{DynamicResource SurfaceBgBrush}"
+                                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                    CornerRadius="8" Padding="16,14" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock x:Name="lblNetworkServiceUris" Text="🌐  NETWORK &amp; SERVICE URIs" Style="{StaticResource SectionHeader}" Margin="0,0,0,12"/>
+                                    <TextBlock x:Name="lblPrimaryService" Text="PRIMARY SERVICE" Style="{StaticResource DetailLabel}"/>
+                                    <TextBox x:Name="txtPrimaryService" Text="—"
+                                             IsReadOnly="True" BorderThickness="0" Background="Transparent"
+                                             Foreground="{DynamicResource InfoBrush}" FontSize="13"
+                                             Padding="0" Margin="0,0,0,10" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="lblAllEndpoints" Text="ALL ENDPOINTS" Style="{StaticResource DetailLabel}"/>
+                                    <ItemsControl x:Name="icEndpoints" Margin="0,0,0,2">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBox Text="{Binding Mode=OneWay}" IsReadOnly="True"
+                                                         BorderThickness="0" Background="Transparent"
+                                                         Foreground="{DynamicResource TextPrimaryBrush}"
+                                                         FontSize="12" Padding="0" Margin="0,0,0,2" TextWrapping="Wrap"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock x:Name="txtEndpointNote" Text="(single endpoint)" FontSize="10"
+                                               Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,10"/>
+                                    <UniformGrid Columns="2">
+                                        <StackPanel Margin="0,0,12,0">
+                                            <TextBlock x:Name="lblLocation" Text="LOCATION" Style="{StaticResource DetailLabel}"/>
+                                            <TextBlock x:Name="txtLocation" Text="—" Style="{StaticResource DetailValue}"/>
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock x:Name="lblDiscoveredVia" Text="DISCOVERED VIA" Style="{StaticResource DetailLabel}"/>
+                                            <TextBlock x:Name="txtDiscoveredVia" Text="—" Style="{StaticResource DetailValue}"/>
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- CAPABILITIES -->
+                            <Border Background="{DynamicResource SurfaceBgBrush}"
+                                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                    CornerRadius="8" Padding="16,14" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock x:Name="lblCapabilities" Text="⚡  CAPABILITIES" Style="{StaticResource SectionHeader}" Margin="0,0,0,12"/>
+                                    <ItemsControl x:Name="icCapabilities">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border CornerRadius="6" BorderThickness="1" Padding="14,7" Margin="0,0,8,8">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                                                            <Setter Property="Background" Value="Transparent"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Supported}" Value="True">
+                                                                    <Setter Property="BorderBrush" Value="{DynamicResource InfoBrush}"/>
+                                                                    <Setter Property="Background" Value="{DynamicResource NavActiveBrush}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <TextBlock Text="{Binding Display}" FontSize="12">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Supported}" Value="True">
+                                                                        <Setter Property="Foreground" Value="{DynamicResource InfoBrush}"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
+                           
+
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ── Row 4 : Status bar + actions ───────────────────────────────── -->
+        <Border Grid.Row="4" Background="{DynamicResource SurfaceBgBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0"
+                Padding="16,8">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <TextBlock x:Name="lblDiscoveryMethods" Text="WS-Discovery  •  ONVIF Profile S  •  Subnet scan  •  IP range (VPN)" FontSize="11"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               VerticalAlignment="Center" Margin="0,0,16,0"/>
+                    <Button x:Name="btnUseDevice" Content="Use This Device"
+                            Style="{StaticResource SuccessButton}"
+                            Height="34" Padding="18,0" Margin="0,0,8,0"
+                            Click="btnUseDevice_Click"/>
+                    <Button x:Name="btnClose" Content="Close"
+                            Style="{StaticResource DangerButton}"
+                            Height="34" Padding="18,0"
+                            Click="btnClose_Click"/>
+                </StackPanel>
+                <TextBlock x:Name="lblStatusText" Text="Ready."
+                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                           VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+
+    </Grid>
+</Window>

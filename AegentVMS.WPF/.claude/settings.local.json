@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell($out = \"C:\\\\Users\\\\Lenovo\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\E--AEGENTTECH-AegentVMS-WPF\\\\76b2b96b-0304-4a93-bae4-6a891e9b64a8\\\\scratchpad\"; $ff = \"E:\\\\AEGENTTECH\\\\AegentVMS.WPF\\\\bin\\\\Debug\\\\net8.0-windows\\\\ffmpeg.exe\"; & $ff -ss 12.0 -i \"C:\\\\Users\\\\Lenovo\\\\Downloads\\\\reviewvideeo.mp4\" -frames:v 15 -vf \"fps=10,scale=960:-1\" -q:v 3 \"$out\\\\t12_%02d.jpg\" -y 2>$null; & $ff -ss 17.0 -i \"C:\\\\Users\\\\Lenovo\\\\Downloads\\\\reviewvideeo.mp4\" -frames:v 15 -vf \"fps=10,scale=960:-1\" -q:v 3 \"$out\\\\t17_%02d.jpg\" -y 2>$null; \"done\")"
+    ]
+  }
+}

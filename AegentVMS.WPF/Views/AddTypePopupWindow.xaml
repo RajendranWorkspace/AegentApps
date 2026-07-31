@@ -1,0 +1,49 @@
+<Window x:Class="AegentVMS.WPF.Views.AddTypePopupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Add Type"
+        Width="440" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Background="{DynamicResource PrimaryBgBrush}">
+
+    <StackPanel Margin="0">
+
+        <!-- Header bar -->
+        <Border Style="{StaticResource WindowHeader}">
+            <TextBlock x:Name="lblHeader" Text="Add Type"
+                       Style="{StaticResource WindowTitle}"/>
+        </Border>
+
+        <!-- Body -->
+        <Border Background="{DynamicResource CardBgBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                Margin="16,16,16,0"
+                CornerRadius="{DynamicResource MediumRadius}"
+                Padding="18,16,18,20">
+            <StackPanel>
+
+                <TextBlock x:Name="lblTypeName" Text="Type Name" Style="{StaticResource FieldLabel}"/>
+                <TextBox x:Name="txtTypeName" Height="34"/>
+
+            </StackPanel>
+        </Border>
+
+        <!-- Buttons -->
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
+                    Margin="0,16,0,20">
+            <Button x:Name="btnPopupSave" Content="Save"
+                    Style="{StaticResource PrimaryButton}"
+                    Padding="20,0" Height="36"
+                    Margin="0,0,12,0"
+                    Click="btnPopupSave_Click"/>
+            <Button x:Name="btnPopupCancel" Content="Cancel"
+                    Style="{StaticResource DangerButton}"
+                    Padding="20,0" Height="36"
+                    Click="btnPopupCancel_Click"/>
+        </StackPanel>
+
+    </StackPanel>
+</Window>

@@ -1,0 +1,133 @@
+<UserControl x:Class="AegentVMS.WPF.Views.GenerateDeviceListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:common="clr-namespace:AegentVMS.WPF.Common"
+             Background="{DynamicResource PrimaryBgBrush}"
+             Loaded="UserControl_Loaded">
+
+    <DockPanel>
+
+        <!-- Status Bar -->
+        <Border DockPanel.Dock="Bottom"
+                Background="{DynamicResource SurfaceBgBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,1,0,0" Padding="16,6">
+            <TextBlock x:Name="lblStatus" Text=""
+                       FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,20,24,24">
+
+                <!-- Page Title -->
+                <TextBlock x:Name="lblHeaderGenerateDeviceList" Text="Generate Device List"
+                           Style="{StaticResource PageTitle}"
+                           Margin="0,0,0,4"/>
+
+                <!-- ── TAB-LIKE SECTION: Device List XML ── -->
+                <Border Background="{DynamicResource CardBgBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{DynamicResource MediumRadius}"
+                        Padding="20,18,20,20"
+                        Margin="0,0,0,16">
+                    <StackPanel>
+
+                        <TextBlock Text="Generate Device List XML" x:Name="tabVehicle" 
+                                   Style="{StaticResource PageTitle}"
+                                   Margin="0,0,0,16"/>
+
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock x:Name="lblVehicle" Text="Vehicle / Group" Style="{StaticResource LabelText}"/>
+                                <common:FilteredComboBox x:Name="cbVehicle" Height="34"/>
+                            </StackPanel>
+
+                            <Button Grid.Column="2"
+                                    x:Name="btnGenerate"
+                                    Content="Generate XML"
+                                    Style="{StaticResource PrimaryButton}"
+                                    VerticalAlignment="Bottom"
+                                    Click="btnGenerate_Click"/>
+
+                            <Button Grid.Column="4"
+                                    x:Name="btnCancel"
+                                    Content="Cancel"
+                                    Style="{StaticResource DangerButton}"
+                                    VerticalAlignment="Bottom"
+                                    Click="btnCancel_Click"/>
+                        </Grid>
+
+                        <!-- XML output -->
+                        <!--<TextBlock x:Name="lblResult" Text="XML Output" Style="{StaticResource LabelText}" Margin="0,0,0,6"/>-->
+                        <TextBox x:Name="txt_xmldata"
+                                 Height="180"
+                                 AcceptsReturn="True"
+                                 VerticalScrollBarVisibility="Auto"
+                                 IsReadOnly="True"
+                                 TextWrapping="Wrap"
+                                 VerticalContentAlignment="Top"
+                                 Padding="8"
+                                 Margin="0,0,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- ── SECTION: Connection String Generator ── -->
+                <Border Background="{DynamicResource CardBgBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{DynamicResource MediumRadius}"
+                        Padding="20,18,20,20">
+                    <StackPanel>
+
+                        <TextBlock Text="Generate Connection String" x:Name="lblConnectionString"
+                                   Style="{StaticResource PageTitle}"
+                                   Margin="0,0,0,16"/>
+
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock x:Name="lblIPAddress" Text="IP Address" Style="{StaticResource LabelText}"/>
+                                <TextBox x:Name="txtIPAddress"
+                                         Height="34"
+                                         VerticalContentAlignment="Center"
+                                         Padding="8,0"/>
+                            </StackPanel>
+
+                            <Button Grid.Column="2"
+                                    x:Name="btnGenerateConnString"
+                                    Content="Generate"
+                                    Style="{StaticResource PrimaryButton}"
+                                    VerticalAlignment="Bottom"
+                                    Click="btnGenerateConnString_Click"/>
+                        </Grid>
+
+                        <!-- Connection string result -->
+                        <TextBlock  x:Name="lblResult" Text="Connection String" Style="{StaticResource LabelText}" Margin="0,0,0,6"/>
+                        <TextBox x:Name="txtResult"
+                                 Height="100"
+                                 AcceptsReturn="True"
+                                 VerticalScrollBarVisibility="Auto"
+                                 IsReadOnly="True"
+                                 TextWrapping="Wrap"
+                                 VerticalContentAlignment="Top"
+                                 Padding="8"/>
+</StackPanel>
+</Border>
+</StackPanel>
+</ScrollViewer>
+</DockPanel>
+</UserControl>

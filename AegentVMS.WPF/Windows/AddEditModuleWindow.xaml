@@ -1,0 +1,280 @@
+<Window x:Class="AegentVMS.WPF.Windows.AddEditModuleWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Add / Edit Module - AegentVMS"
+        Width="720" Height="560"
+        MinWidth="600" MinHeight="420"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResizeWithGrip"
+        Background="{DynamicResource PrimaryBgBrush}"
+        Loaded="Window_Loaded">
+
+    <Window.Resources>
+
+        <!-- Strong tint for an unsaved new row (20% accent) so it reads as
+             "this row is being filled in", not just "this row is selected". -->
+        <SolidColorBrush x:Key="NewRowBrush" Color="#333B82F6"/>
+
+        <!-- ── In-cell editor ───────────────────────────────────────────────
+             White field / black text: maximum contrast against the dark grid
+             so the active input is unmistakable. An explicit template is used
+             because the app-wide TextBox style (rounded, 10px padding, sized
+             for a form field) collapses to a sliver inside a grid cell.
+        ──────────────────────────────────────────────────────────────────── -->
+        <Style x:Key="GridCellEditor" TargetType="TextBox">
+            <Setter Property="Background"        Value="White"/>
+            <Setter Property="Foreground"        Value="#FF111827"/>
+            <Setter Property="CaretBrush"        Value="#FF111827"/>
+            <Setter Property="SelectionBrush"    Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="BorderBrush"       Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="BorderThickness"   Value="2"/>
+            <Setter Property="Padding"           Value="8,0"/>
+            <Setter Property="Margin"            Value="0,4"/>
+            <Setter Property="FontSize"          Value="13"/>
+            <Setter Property="MinHeight"         Value="26"/>
+            <Setter Property="HorizontalAlignment"      Value="Stretch"/>
+            <Setter Property="VerticalAlignment"        Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Focusable="False"
+                                          Margin="{TemplateBinding Padding}"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden"
+                                          VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect Color="#3B82F6" BlurRadius="8"
+                                                          ShadowDepth="0" Opacity="0.9"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Display (non-editing) cell text. -->
+        <Style x:Key="GridCellText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+
+    </Window.Resources>
+
+    <DockPanel>
+
+        <!-- ── Blue header ── -->
+        <Border DockPanel.Dock="Top"
+                Style="{StaticResource WindowHeader}">
+            <TextBlock x:Name="lblHeader"
+                       Text="Add / Edit Module"
+                       Style="{StaticResource WindowTitle}"/>
+        </Border>
+
+        <!-- ── Buttons ── -->
+        <Border DockPanel.Dock="Bottom"
+                Style="{StaticResource ActionBar}">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button x:Name="btnSave" Content="Save"
+                        Style="{StaticResource PrimaryButton}"
+                        Height="36" Padding="20,0" Margin="0,0,12,0"
+                        Click="btnSave_Click"/>
+                <Button Content="Close" x:Name="btnCancel"
+                        Style="{StaticResource DangerButton}"
+                        Height="36" Padding="20,0"
+                        Click="btnCancel_Click"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ── Module grid ── -->
+        <Grid Margin="16,14,16,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="8"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="8"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" x:Name="txtProcess"
+                       Text="Click + Add Module to add a new row — its fields open as white input boxes, ready to type. Double-click a cell to edit an existing module. Module Key must be unique."
+                       Style="{StaticResource MutedText}"
+                       TextWrapping="Wrap"/>
+
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="btnAddModule" Content="+ Add Module"
+                        Style="{StaticResource PrimaryButton}"
+                        Height="32" Padding="16,0"
+                        Click="btnAddModule_Click"/>
+            </StackPanel>
+
+            <!-- IsReadOnly must be set explicitly: the implicit DataGrid style in
+                 Resources/DataGridStyles.xaml defaults every grid to read-only.
+                 CanUserAddRows stays False so rows are only ever created by the
+                 + Add Module button. RowHeight is raised so the in-cell editors
+                 have room to breathe. -->
+            <DataGrid x:Name="moduleGrid"
+                      Grid.Row="4"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="False"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      CanUserResizeRows="False"
+                      CanUserSortColumns="False"
+                      HeadersVisibility="Column"
+                      GridLinesVisibility="Horizontal"
+                      SelectionMode="Single"
+                      RowHeight="44"
+                      HorizontalScrollBarVisibility="Disabled"
+                      RowBackground="{DynamicResource SurfaceBgBrush}"
+                      AlternatingRowBackground="{DynamicResource CardBgBrush}"
+                      Background="{DynamicResource SurfaceBgBrush}"
+                      Foreground="{DynamicResource TextPrimaryBrush}"
+                      BorderBrush="{DynamicResource BorderBrush}"
+                      BorderThickness="1"
+                      PreparingCellForEdit="moduleGrid_PreparingCellForEdit">
+
+                <!-- Row style: shared hover/selection look, plus a strong tint for
+                     unsaved new rows. The new-row trigger is listed last so it
+                     wins over hover/selection.
+                     NOTE: no BorderThickness here — extra horizontal thickness
+                     makes the row wider than the star-sized columns and forces a
+                     horizontal scrollbar that clips the row. -->
+                <DataGrid.RowStyle>
+                    <Style TargetType="DataGridRow">
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource NavHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource NavActiveBrush}"/>
+                            </Trigger>
+                            <DataTrigger Binding="{Binding ModuleID}" Value="0">
+                                <Setter Property="Background" Value="{StaticResource NewRowBrush}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.RowStyle>
+
+                <DataGrid.Columns>
+
+                    <!-- Template columns rather than DataGridTextColumn: a new row
+                         (ModuleID = 0) shows its TextBox permanently, so the user
+                         never depends on the grid's edit mode being entered
+                         successfully to see where to type. Saved rows still show
+                         plain text and use the normal double-click edit path. -->
+                    <DataGridTemplateColumn Header="Module Name" Width="*"
+                                            SortMemberPath="ModuleName">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <TextBlock x:Name="display"
+                                               Text="{Binding ModuleName}"
+                                               Style="{StaticResource GridCellText}"/>
+                                    <TextBox x:Name="editor"
+                                             Tag="ModuleName"
+                                             Visibility="Collapsed"
+                                             Style="{StaticResource GridCellEditor}"
+                                             Text="{Binding ModuleName, UpdateSourceTrigger=PropertyChanged}"
+                                             Loaded="NewRowEditor_Loaded"/>
+                                </Grid>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding ModuleID}" Value="0">
+                                        <Setter TargetName="display" Property="Visibility" Value="Collapsed"/>
+                                        <Setter TargetName="editor"  Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                        <DataGridTemplateColumn.CellEditingTemplate>
+                            <DataTemplate>
+                                <TextBox Style="{StaticResource GridCellEditor}"
+                                         Text="{Binding ModuleName, UpdateSourceTrigger=PropertyChanged}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellEditingTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="Module Key" Width="*"
+                                            SortMemberPath="ModuleKey">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <TextBlock x:Name="display"
+                                               Text="{Binding ModuleKey}"
+                                               Style="{StaticResource GridCellText}"/>
+                                    <TextBox x:Name="editor"
+                                             Tag="ModuleKey"
+                                             Visibility="Collapsed"
+                                             Style="{StaticResource GridCellEditor}"
+                                             Text="{Binding ModuleKey, UpdateSourceTrigger=PropertyChanged}"/>
+                                </Grid>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding ModuleID}" Value="0">
+                                        <Setter TargetName="display" Property="Visibility" Value="Collapsed"/>
+                                        <Setter TargetName="editor"  Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                        <DataGridTemplateColumn.CellEditingTemplate>
+                            <DataTemplate>
+                                <TextBox Style="{StaticResource GridCellEditor}"
+                                         Text="{Binding ModuleKey, UpdateSourceTrigger=PropertyChanged}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellEditingTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="Sort Order" Width="100"
+                                            SortMemberPath="SortOrder">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <TextBlock x:Name="display"
+                                               Text="{Binding SortOrder}"
+                                               Style="{StaticResource GridCellText}"/>
+                                    <TextBox x:Name="editor"
+                                             Tag="SortOrder"
+                                             Visibility="Collapsed"
+                                             Style="{StaticResource GridCellEditor}"
+                                             Text="{Binding SortOrder, UpdateSourceTrigger=PropertyChanged}"/>
+                                </Grid>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding ModuleID}" Value="0">
+                                        <Setter TargetName="display" Property="Visibility" Value="Collapsed"/>
+                                        <Setter TargetName="editor"  Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                        <DataGridTemplateColumn.CellEditingTemplate>
+                            <DataTemplate>
+                                <TextBox Style="{StaticResource GridCellEditor}"
+                                         Text="{Binding SortOrder, UpdateSourceTrigger=PropertyChanged}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellEditingTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridCheckBoxColumn Header="Active" Width="70"
+                                            SortMemberPath="Active"
+                                            Binding="{Binding IsActive, UpdateSourceTrigger=PropertyChanged}"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+
+    </DockPanel>
+</Window>

@@ -1,0 +1,69 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Background layers -->
+    <SolidColorBrush x:Key="PrimaryBgBrush"    Color="#FFF0F4F8"/>
+    <SolidColorBrush x:Key="SidebarBgBrush"    Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="CardBgBrush"        Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="SurfaceBgBrush"    Color="#FFE8EEF4"/>
+    <SolidColorBrush x:Key="HeaderBgBrush"     Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="InputBgBrush"      Color="#FFF8FAFC"/>
+    <SolidColorBrush x:Key="RowAltBrush"       Color="#FFF1F5F9"/>
+
+    <!-- Borders -->
+    <SolidColorBrush x:Key="BorderBrush"       Color="#FFD1D9E0"/>
+    <SolidColorBrush x:Key="BorderFocusBrush"  Color="#FF3B82F6"/>
+    <SolidColorBrush x:Key="DividerBrush"      Color="#FFE2E8F0"/>
+
+    <!-- Accent / Blue -->
+    <SolidColorBrush x:Key="AccentBrush"       Color="#FF3B82F6"/>
+    <SolidColorBrush x:Key="AccentHoverBrush"  Color="#FF2563EB"/>
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#FF1D4ED8"/>
+    <SolidColorBrush x:Key="AccentMutedBrush"  Color="#1A3B82F6"/>
+
+    <!-- Text -->
+    <SolidColorBrush x:Key="TextPrimaryBrush"   Color="#FF0F172A"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#FF475569"/>
+    <SolidColorBrush x:Key="TextMutedBrush"     Color="#FF94A3B8"/>
+    <SolidColorBrush x:Key="TextDisabledBrush"  Color="#FFCBD5E1"/>
+
+    <!-- Status -->
+    <SolidColorBrush x:Key="SuccessBrush"      Color="#FF16A34A"/>
+    <SolidColorBrush x:Key="SuccessMutedBrush" Color="#1A16A34A"/>
+    <SolidColorBrush x:Key="WarningBrush"      Color="#FFD97706"/>
+    <SolidColorBrush x:Key="WarningMutedBrush" Color="#1AD97706"/>
+    <SolidColorBrush x:Key="ErrorBrush"        Color="#FFDC2626"/>
+    <SolidColorBrush x:Key="ErrorMutedBrush"   Color="#1ADC2626"/>
+    <SolidColorBrush x:Key="InfoBrush"         Color="#FF0284C7"/>
+
+    <!-- Nav -->
+    <SolidColorBrush x:Key="NavActiveBrush"    Color="#1A3B82F6"/>
+    <SolidColorBrush x:Key="NavHoverBrush"     Color="#0F3B82F6"/>
+    <SolidColorBrush x:Key="NavActiveBorderBrush" Color="#FF3B82F6"/>
+
+    <!-- Misc -->
+    <SolidColorBrush x:Key="TransparentBrush"  Color="Transparent"/>
+    <SolidColorBrush x:Key="OverlayBrush"      Color="#CC000000"/>
+
+    <!-- Override SystemColors for Light theme -->
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}"          Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}"       Color="#FF0F172A"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}"          Color="#FFF0F4F8"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}"      Color="#FF0F172A"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}"        Color="#FF3B82F6"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}"    Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.GrayTextBrushKey}"         Color="#FF94A3B8"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.MenuBrushKey}"             Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.MenuTextBrushKey}"         Color="#FF0F172A"/>
+
+    <!-- Corner radii -->
+    <CornerRadius x:Key="SmallRadius">4</CornerRadius>
+    <CornerRadius x:Key="MediumRadius">8</CornerRadius>
+    <CornerRadius x:Key="LargeRadius">12</CornerRadius>
+    <CornerRadius x:Key="PillRadius">20</CornerRadius>
+
+    <!-- Spacing -->
+    <Thickness x:Key="CardPadding">16</Thickness>
+    <Thickness x:Key="PagePadding">24</Thickness>
+
+</ResourceDictionary>

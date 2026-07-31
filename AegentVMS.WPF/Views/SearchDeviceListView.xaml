@@ -1,0 +1,226 @@
+<UserControl x:Class="AegentVMS.WPF.Views.SearchDeviceListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:common="clr-namespace:AegentVMS.WPF.Common"
+             Background="{DynamicResource PrimaryBgBrush}"
+             Loaded="UserControl_Loaded">
+
+    <!-- ToolTip style is global (SharedStyles.xaml) -->
+
+    <DockPanel>
+
+        <!-- Status bar -->
+        <Border DockPanel.Dock="Bottom"
+                Background="{DynamicResource SurfaceBgBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="16,6">
+            <TextBlock x:Name="lblStatus" Text="" Style="{StaticResource MutedText}"/>
+        </Border>
+
+        <!-- Pagination bar -->
+        <Border DockPanel.Dock="Bottom"
+                x:Name="pnlPaging"
+                Visibility="Collapsed"
+                Background="{DynamicResource SurfaceBgBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="16,8">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button x:Name="btnFirst" Content="|&lt;" Style="{StaticResource PagingButton}" Click="btnFirst_Click" IsEnabled="False"/>
+                <Button x:Name="btnPrev"  Content="&lt;"  Style="{StaticResource PagingButton}" Click="btnPrev_Click"  IsEnabled="False"/>
+                <TextBlock x:Name="lblPageInfo" Text="Page 1 of 1"
+                           VerticalAlignment="Center" Margin="12,0"
+                           Style="{StaticResource LabelText}"/>
+                <Button x:Name="btnNext"  Content="&gt;"  Style="{StaticResource PagingButton}" Click="btnNext_Click"  IsEnabled="False"/>
+                <Button x:Name="btnLast"  Content="&gt;|" Style="{StaticResource PagingButton}" Click="btnLast_Click"  IsEnabled="False"/>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,20,24,16">
+
+                <TextBlock x:Name="lblHeaderSearchDevice"
+                           Text="Search Device List"
+                           Style="{StaticResource PageTitle}"
+                           Margin="0,0,0,18"/>
+
+                <!-- Filter Card -->
+                <Border Background="{DynamicResource CardBgBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{DynamicResource MediumRadius}"
+                        Padding="20,16,20,20"
+                        Margin="0,0,0,16">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock x:Name="lblDeviceGroup" Text="Device Group" Style="{StaticResource LabelText}"/>
+                                <common:FilteredComboBox x:Name="cbGroup" Height="34"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock x:Name="lblDeviceType" Text="Device Type" Style="{StaticResource LabelText}"/>
+                                <common:FilteredComboBox x:Name="cbDeviceType" Height="34"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="4">
+                                <TextBlock x:Name="lblDeviceName" Text="Device Name" Style="{StaticResource LabelText}"/>
+                                <TextBox x:Name="txtDeviceName" Height="34"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="6">
+                                <TextBlock x:Name="lblInternalID" Text="Internal ID" Style="{StaticResource LabelText}"/>
+                                <TextBox x:Name="txtInternalID" Height="34"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="8">
+                                <TextBlock x:Name="lblFromDate" Text="Register From Date" Style="{StaticResource LabelText}"/>
+                                <common:DateTimePicker x:Name="dtpStartDate" Height="34"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="10">
+                                <TextBlock x:Name="lblToDate" Text="Register To Date" Style="{StaticResource LabelText}"/>
+                                <common:DateTimePicker x:Name="dtpEndDate" Height="34"/>
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button x:Name="btnSearch" Content="Search"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Padding="20,8" Margin="0,0,8,0"
+                                    Click="btnSearch_Click"/>
+                            <Button x:Name="btnCancel" Content="Close"
+                                    Style="{StaticResource DangerButton}"
+                                    Padding="20,8"
+                                    Click="btnCancel_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Results DataGrid matching WinForms columns -->
+                <Border x:Name="pnlGrid"
+                        Visibility="Collapsed"
+                        Background="{DynamicResource CardBgBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{DynamicResource MediumRadius}"
+                        Padding="0">
+                    <DataGrid x:Name="deviceGrid"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              IsReadOnly="True"
+                              SelectionMode="Single"
+                              GridLinesVisibility="Horizontal"
+                              CanUserResizeRows="False"
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                              ScrollViewer.VerticalScrollBarVisibility="Auto"
+                              MaxHeight="520">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn x:Name="colEdit" Header="Edit" Width="52" CanUserResize="False">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="&#x270F;" FontSize="14"
+                                                Style="{StaticResource DataGridActionButton}"
+                                                Foreground="{DynamicResource AccentBrush}"
+                                                Click="btnEditDevice_Click"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn x:Name="colDeviceID" Header="Device ID" SortMemberPath="deviceid" Binding="{Binding deviceid}" Width="130" MinWidth="100">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding"      Value="4,4"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                        <Setter Property="ToolTip"      Value="{Binding deviceid}"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn x:Name="colDisplayDeviceID" Header="Display DeviceID" SortMemberPath="displaydeviceid" Binding="{Binding displaydeviceid}" Width="150" MinWidth="120">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding"      Value="4,4"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                        <Setter Property="ToolTip"      Value="{Binding displaydeviceid}"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn x:Name="colDeviceName" Header="Device Name" SortMemberPath="devicename" Binding="{Binding devicename}" Width="*" MinWidth="140">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding"      Value="4,4"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                        <Setter Property="ToolTip"      Value="{Binding devicename}"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn x:Name="colGroupName" Header="Device Group Name" SortMemberPath="groupname" Binding="{Binding groupname}" Width="140" MinWidth="110">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding"      Value="4,4"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                        <Setter Property="ToolTip"      Value="{Binding groupname}"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn x:Name="colSerialNumber" Header="Serial Number" SortMemberPath="serialnumber" Binding="{Binding serialnumber}" Width="130" MinWidth="100">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding"      Value="4,4"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                        <Setter Property="ToolTip"      Value="{Binding serialnumber}"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn x:Name="colInternalID" Header="Internal No" SortMemberPath="internalid" Binding="{Binding internalid}" Width="120" MinWidth="90">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding"      Value="4,4"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                        <Setter Property="ToolTip"      Value="{Binding internalid}"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn x:Name="colIsPortable" Header="IsPortable" SortMemberPath="isportable" Binding="{Binding isportable}" Width="90" MinWidth="70">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding"      Value="4,4"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                        <Setter Property="ToolTip"      Value="{Binding isportable}"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn x:Name="colIsLiveFeed" Header="IsLiveFeed" SortMemberPath="islivefeed" Binding="{Binding islivefeed}" Width="90" MinWidth="70">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding"      Value="4,4"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                        <Setter Property="ToolTip"      Value="{Binding islivefeed}"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn x:Name="colItemName" Header="Device Type" SortMemberPath="itemname" Binding="{Binding itemname}" Width="110" MinWidth="90">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Padding"      Value="4,4"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                        <Setter Property="ToolTip"      Value="{Binding itemname}"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

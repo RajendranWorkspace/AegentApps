@@ -1,0 +1,80 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>AegentVMS</RootNamespace>
+    <AssemblyName>AegentVMS</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <StartupObject>AegentVMS.WPF.App</StartupObject>
+    <ApplicationIcon>Resources\Images\AT_favicon.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Declare all images as WPF Resources so they are accessible via pack URI in XAML -->
+    <Resource Include="Resources\Images\**\*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- WebRTC viewer page required by FITT360 (DeviceTypeID == 11) live streams.
+         Copy this file from the WinForms project's build output (or source folder) into
+         the WPF project root, then rebuild so it lands in bin\Debug\net8.0-windows\index.html.
+         Without it, WebView2 will show ERR_FILE_NOT_FOUND for all WebRTC slots. -->
+    <Content Include="index.html">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <!-- Haar cascade XML required by FaceRedactService -->
+    <Content Include="haarcascades\haarcascade_frontalface_default.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="8.0.0" />
+    <PackageReference Include="System.Management" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.1" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Microsoft.AspNet.WebApi.Client" Version="6.0.0" />
+    <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2592.51" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.DirectML" Version="1.18.0" />
+    <PackageReference Include="OpenCvSharp4" Version="4.13.0.20260602" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.13.0.20260602" />
+    <PackageReference Include="LibVLCSharp" Version="3.9.0" />
+    <PackageReference Include="LibVLCSharp.WPF" Version="3.9.0" />
+    <PackageReference Include="LibVLCSharp.WinForms" Version="3.9.0" />
+    <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.21" />
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="AegentCommonLibrary">
+      <HintPath>..\..\Aegent\AI_Changes\AegentCommonLibrary\bin\Release\AegentCommonLibrary.dll</HintPath>
+    </Reference>
+    <Reference Include="AegentDataLibrary">
+      <HintPath>..\..\Aegent\Version5\AegentDataLibrary\bin\Release\AegentDataLibrary.dll</HintPath>
+    </Reference>
+    <Reference Include="AegentGarbleLibrary">
+      <HintPath>..\..\Aegent\AI_Changes\AegentCommonLibrary\bin\Release\AegentGarbleLibrary.dll</HintPath>
+    </Reference>
+    <Reference Include="Interop.PortableDeviceApiLib">
+      <HintPath>..\..\Aegent\Version5\Dlls\Interop.PortableDeviceApiLib.dll</HintPath>
+    </Reference>
+    <Reference Include="Interop.PortableDeviceClassExtension">
+      <HintPath>..\..\Aegent\Version5\Dlls\Interop.PortableDeviceClassExtension.dll</HintPath>
+    </Reference>
+    <Reference Include="Interop.PortableDeviceConnectApiLib">
+      <HintPath>..\..\Aegent\Version5\Dlls\Interop.PortableDeviceConnectApiLib.dll</HintPath>
+    </Reference>
+    <Reference Include="Interop.PortableDeviceTypesLib">
+      <HintPath>..\..\Aegent\Version5\Dlls\Interop.PortableDeviceTypesLib.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>

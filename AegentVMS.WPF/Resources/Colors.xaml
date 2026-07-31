@@ -1,0 +1,74 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Background layers -->
+    <SolidColorBrush x:Key="PrimaryBgBrush"    Color="#FF1A1D23"/>
+    <SolidColorBrush x:Key="SidebarBgBrush"    Color="#FF13151A"/>
+    <SolidColorBrush x:Key="CardBgBrush"        Color="#FF22262E"/>
+    <SolidColorBrush x:Key="SurfaceBgBrush"    Color="#FF2A2F3A"/>
+    <SolidColorBrush x:Key="HeaderBgBrush"     Color="#FF0F1117"/>
+    <SolidColorBrush x:Key="InputBgBrush"      Color="#FF1E2330"/>
+    <SolidColorBrush x:Key="RowAltBrush"       Color="#FF1E2228"/>
+
+    <!-- Borders -->
+    <SolidColorBrush x:Key="BorderBrush"       Color="#FF353A47"/>
+    <SolidColorBrush x:Key="BorderFocusBrush"  Color="#FF3B82F6"/>
+    <SolidColorBrush x:Key="DividerBrush"      Color="#FF2A2F3A"/>
+
+    <!-- Accent / Blue -->
+    <SolidColorBrush x:Key="AccentBrush"       Color="#FF3B82F6"/>
+    <SolidColorBrush x:Key="AccentHoverBrush"  Color="#FF2563EB"/>
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#FF1D4ED8"/>
+    <SolidColorBrush x:Key="AccentMutedBrush"  Color="#1A3B82F6"/>
+
+    <!-- Text -->
+    <SolidColorBrush x:Key="TextPrimaryBrush"   Color="#FFF1F5F9"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#FF94A3B8"/>
+    <SolidColorBrush x:Key="TextMutedBrush"     Color="#FF64748B"/>
+    <SolidColorBrush x:Key="TextDisabledBrush"  Color="#FF475569"/>
+
+    <!-- Status -->
+    <SolidColorBrush x:Key="SuccessBrush"      Color="#FF22C55E"/>
+    <SolidColorBrush x:Key="SuccessMutedBrush" Color="#1A22C55E"/>
+    <SolidColorBrush x:Key="WarningBrush"      Color="#FFFBBF24"/>
+    <SolidColorBrush x:Key="WarningMutedBrush" Color="#1AFBBF24"/>
+    <SolidColorBrush x:Key="ErrorBrush"        Color="#FFEF4444"/>
+    <SolidColorBrush x:Key="ErrorMutedBrush"   Color="#1AEF4444"/>
+    <SolidColorBrush x:Key="InfoBrush"         Color="#FF38BDF8"/>
+
+    <!-- Nav -->
+    <SolidColorBrush x:Key="NavActiveBrush"    Color="#1A3B82F6"/>
+    <SolidColorBrush x:Key="NavHoverBrush"     Color="#0F3B82F6"/>
+    <SolidColorBrush x:Key="NavActiveBorderBrush" Color="#FF3B82F6"/>
+
+    <!-- Misc -->
+    <SolidColorBrush x:Key="TransparentBrush"  Color="Transparent"/>
+    <SolidColorBrush x:Key="OverlayBrush"      Color="#CC000000"/>
+
+    <!--
+        Override WPF SystemColors so Calendar/CalendarItem (and other system-styled controls)
+        use dark theme colours instead of the OS window-white defaults.
+    -->
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}"          Color="#FF22262E"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}"       Color="#FFF1F5F9"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}"          Color="#FF1A1D23"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}"      Color="#FFF1F5F9"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}"        Color="#FF3B82F6"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}"    Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#FF2563EB"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.GrayTextBrushKey}"         Color="#FF64748B"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.MenuBrushKey}"             Color="#FF22262E"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.MenuTextBrushKey}"         Color="#FFF1F5F9"/>
+
+    <!-- Corner radii -->
+    <CornerRadius x:Key="SmallRadius">4</CornerRadius>
+    <CornerRadius x:Key="MediumRadius">8</CornerRadius>
+    <CornerRadius x:Key="LargeRadius">12</CornerRadius>
+    <CornerRadius x:Key="PillRadius">20</CornerRadius>
+
+    <!-- Spacing -->
+    <Thickness x:Key="CardPadding">16</Thickness>
+    <Thickness x:Key="PagePadding">24</Thickness>
+
+</ResourceDictionary>

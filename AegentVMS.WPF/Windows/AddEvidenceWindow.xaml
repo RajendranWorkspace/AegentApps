@@ -1,0 +1,201 @@
+<Window x:Class="AegentVMS.WPF.Windows.AddEvidenceWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Add Evidence - AegentVMS"
+        Width="780" Height="580"
+        MinWidth="640" MinHeight="500"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResizeWithGrip"
+        Background="{DynamicResource PrimaryBgBrush}"
+        Loaded="Window_Loaded">
+
+    <Window.Resources>
+        <!-- Dark-theme TextBox — DynamicResource directly in template -->
+        <Style TargetType="TextBox">
+            <Setter Property="Height"                   Value="34"/>
+            <Setter Property="Foreground"               Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="CaretBrush"               Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="SelectionBrush"           Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="BorderThickness"          Value="1"/>
+            <Setter Property="Padding"                  Value="10,0"/>
+            <Setter Property="FontSize"                 Value="13"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="SnapsToDevicePixels"      Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="border"
+                                Background="{DynamicResource InputBgBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                TextElement.Foreground="{DynamicResource TextPrimaryBrush}">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Focusable="False"
+                                          Margin="{TemplateBinding Padding}"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden"
+                                          VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush"
+                                        Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush"
+                                        Value="{DynamicResource TextMutedBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Background"
+                                        Value="{DynamicResource SurfaceBgBrush}"/>
+                                <Setter Property="Foreground"
+                                        Value="{DynamicResource TextDisabledBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+
+        <!-- ── Header ── -->
+        <Border DockPanel.Dock="Top"
+                Style="{StaticResource WindowHeader}">
+            <TextBlock x:Name="lblheaderAddReserve"
+                       Text="Add Evidence Title"
+                       Style="{StaticResource WindowTitle}"/>
+        </Border>
+
+        <!-- ── Bottom action bar ── -->
+        <Border DockPanel.Dock="Bottom"
+                Style="{StaticResource ActionBar}">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button x:Name="btnSubmit" Content="Submit"
+                        Style="{StaticResource PrimaryButton}"
+                        Height="36" Padding="24,0" Margin="0,0,12,0"
+                        Click="btnSubmit_Click"/>
+                <Button x:Name="btnCancel" Content="Cancel"
+                        Style="{StaticResource DangerButton}"
+                        Height="36" Padding="24,0"
+                        Click="btnCancel_Click"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ── Form body ── -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,20,24,20">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="24"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>  <!-- 0: Evidence Title | Reason -->
+                    <RowDefinition Height="16"/>
+                    <RowDefinition Height="Auto"/>  <!-- 2: Case # | Category -->
+                    <RowDefinition Height="16"/>
+                    <RowDefinition Height="Auto"/>  <!-- 4: Location | CustomField1 -->
+                    <RowDefinition Height="16"/>
+                    <RowDefinition Height="Auto"/>  <!-- 6: CustomField2 | CustomField3 -->
+                </Grid.RowDefinitions>
+
+                <!-- ── Row 0: Evidence Title | Reason ── -->
+                <StackPanel Grid.Column="0" Grid.Row="0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="lblGroup" Text="Evidence Title"
+                                   Style="{StaticResource FieldLabel}"/>
+                        <TextBlock Text=" *" Style="{StaticResource RequiredStar}"/>
+                    </StackPanel>
+                    <TextBox x:Name="txtGroupName"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Grid.Row="0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="lblReason" Text="Reason"
+                                   Style="{StaticResource FieldLabel}"/>
+                        <TextBlock Text=" *" Style="{StaticResource RequiredStar}"/>
+                    </StackPanel>
+                    <TextBox x:Name="txtReason"/>
+                </StackPanel>
+
+                <!-- ── Row 2: Case # | Category + btn ── -->
+                <StackPanel Grid.Column="0" Grid.Row="2">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="lblRef" Text="Case #"
+                                   Style="{StaticResource FieldLabel}"/>
+                        <TextBlock Text=" *" Style="{StaticResource RequiredStar}"/>
+                    </StackPanel>
+                    <TextBox x:Name="txtReference"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Grid.Row="2">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="lblCategory" Text="Category"
+                                   Style="{StaticResource FieldLabel}"/>
+                        <TextBlock Text=" *" Style="{StaticResource RequiredStar}"/>
+                    </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="34"/>
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="cbCategory" Grid.Column="0" Height="34">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding GroupName}" VerticalAlignment="Center"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <Button x:Name="btnAddCategory"
+                                Grid.Column="2" Height="34" Width="34"
+                                Style="{StaticResource PrimaryButton}"
+                                Click="btnAddCategory_Click"
+                                ToolTip="Add Category"
+                                Padding="0" FontSize="18" FontWeight="Bold"
+                                Content="+"/>
+                    </Grid>
+                </StackPanel>
+
+                <!-- ── Row 4: Location | CustomField1 ── -->
+                <StackPanel Grid.Column="0" Grid.Row="4">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="lblLocation" Text="Location"
+                                   Style="{StaticResource FieldLabel}"/>
+                        <TextBlock Text=" *" Style="{StaticResource RequiredStar}"/>
+                    </StackPanel>
+                    <TextBox x:Name="txtLocation"/>
+                </StackPanel>
+
+                <StackPanel x:Name="pnlCustomField1"
+                            Grid.Column="2" Grid.Row="4"
+                            Visibility="Collapsed">
+                    <TextBlock x:Name="lblField1" Text="Custom Field 1"
+                               Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="txtCustomField1"/>
+                </StackPanel>
+
+                <!-- ── Row 6: CustomField2 | CustomField3 ── -->
+                <StackPanel x:Name="pnlCustomField2"
+                            Grid.Column="0" Grid.Row="6"
+                            Visibility="Collapsed">
+                    <TextBlock x:Name="lblField2" Text="Custom Field 2"
+                               Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="txtCustomField2"/>
+                </StackPanel>
+
+                <StackPanel x:Name="pnlCustomField3"
+                            Grid.Column="2" Grid.Row="6"
+                            Visibility="Collapsed">
+                    <TextBlock x:Name="lblField3" Text="Custom Field 3"
+                               Style="{StaticResource FieldLabel}"/>
+                    <TextBox x:Name="txtCustomField3"/>
+                </StackPanel>
+
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

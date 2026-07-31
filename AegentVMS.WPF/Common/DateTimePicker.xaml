@@ -1,0 +1,215 @@
+<UserControl x:Class="AegentVMS.WPF.Common.DateTimePicker"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <UserControl.Resources>
+        <!-- Spinner button: small up/down arrow -->
+        <Style x:Key="SpinBtn" TargetType="Button">
+            <Setter Property="Background"       Value="Transparent"/>
+            <Setter Property="BorderThickness"  Value="0"/>
+            <Setter Property="Foreground"       Value="{DynamicResource TextSecondaryBrush}"/>
+            <Setter Property="FontSize"         Value="10"/>
+            <Setter Property="Width"            Value="28"/>
+            <Setter Property="Height"           Value="20"/>
+            <Setter Property="Cursor"           Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentMutedBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- AM/PM toggle button -->
+        <Style x:Key="AmPmBtn" TargetType="Button">
+            <Setter Property="Background"       Value="{DynamicResource SurfaceBgBrush}"/>
+            <Setter Property="Foreground"       Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="BorderBrush"      Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness"  Value="1"/>
+            <Setter Property="FontSize"         Value="12"/>
+            <Setter Property="FontWeight"       Value="SemiBold"/>
+            <Setter Property="Width"            Value="44"/>
+            <Setter Property="Height"           Value="28"/>
+            <Setter Property="Cursor"           Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentMutedBrush}"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <!-- Main shell -->
+    <Border x:Name="mainBorder"
+            Background="{DynamicResource InputBgBrush}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1"
+            CornerRadius="6"
+            Height="34">
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="28"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Display (non-interactive; the ToggleButton below handles clicks) -->
+            <TextBlock x:Name="txtDisplay"
+                       Grid.Column="0"
+                       Margin="10,0,4,0"
+                       VerticalAlignment="Center"
+                       FontSize="13"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
+                       IsHitTestVisible="False"/>
+
+            <!-- Dropdown arrow (visual only) -->
+            <Path Grid.Column="1"
+                  Data="M 0 0 L 5 5 L 10 0"
+                  Stroke="{DynamicResource TextMutedBrush}"
+                  StrokeThickness="1.5"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  IsHitTestVisible="False"/>
+
+            <!--
+                Transparent ToggleButton spanning the whole control.
+                Binding IsChecked ↔ Popup.IsOpen is the same pattern WPF's ComboBox
+                uses internally — it prevents the popup from closing on the same
+                click that opened it (the MouseLeftButtonDown / StaysOpen=False race).
+            -->
+            <ToggleButton x:Name="PART_Toggle"
+                          Grid.ColumnSpan="2"
+                          Cursor="Hand"
+                          Focusable="False"
+                          FocusVisualStyle="{x:Null}"
+                          OverridesDefaultStyle="True"
+                          ClickMode="Press"
+                          IsChecked="{Binding IsOpen, ElementName=popup, Mode=TwoWay}">
+                <ToggleButton.Template>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border Background="Transparent"/>
+                    </ControlTemplate>
+                </ToggleButton.Template>
+            </ToggleButton>
+
+            <!-- Popup anchored to main border -->
+            <Popup x:Name="popup"
+                   PlacementTarget="{Binding ElementName=mainBorder}"
+                   Placement="Bottom"
+                   AllowsTransparency="True"
+                   StaysOpen="False"
+                   Opened="popup_Opened"
+                   Closed="popup_Closed">
+                <Border Background="{DynamicResource CardBgBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        MinWidth="240">
+                    <Border.Effect>
+                        <DropShadowEffect Color="Black" BlurRadius="14" ShadowDepth="4" Opacity="0.5"/>
+                    </Border.Effect>
+
+                    <StackPanel>
+                        <!-- Calendar — DisplayMode Month keeps day-name headers visible -->
+                        <Calendar x:Name="cal"
+                                  Background="{DynamicResource CardBgBrush}"
+                                  Foreground="{DynamicResource TextPrimaryBrush}"
+                                  BorderThickness="0"
+                                  DisplayMode="Month"
+                                  SelectionMode="SingleDate"
+                                  Loaded="cal_Loaded"
+                                  SelectedDatesChanged="cal_SelectedDatesChanged"/>
+
+                        <!-- Divider -->
+                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="8,0"/>
+
+                        <!-- Time row -->
+                        <Grid Margin="12,10,12,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Hour spinner -->
+                            <StackPanel Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Button Content="▲" Style="{StaticResource SpinBtn}" Click="btnHourUp_Click"/>
+                                <TextBlock x:Name="txtHour"
+                                           Text="12"
+                                           FontSize="16" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           HorizontalAlignment="Center"
+                                           Margin="0,2"/>
+                                <Button Content="▼" Style="{StaticResource SpinBtn}" Click="btnHourDown_Click"/>
+                            </StackPanel>
+
+                            <!-- Colon -->
+                            <TextBlock Grid.Column="1"
+                                       Text=":"
+                                       FontSize="18" FontWeight="Bold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,0,4"/>
+
+                            <!-- Minute spinner -->
+                            <StackPanel Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Button Content="▲" Style="{StaticResource SpinBtn}" Click="btnMinUp_Click"/>
+                                <TextBlock x:Name="txtMin"
+                                           Text="00"
+                                           FontSize="16" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           HorizontalAlignment="Center"
+                                           Margin="0,2"/>
+                                <Button Content="▼" Style="{StaticResource SpinBtn}" Click="btnMinDown_Click"/>
+                            </StackPanel>
+
+                            <!-- AM / PM -->
+                            <Button x:Name="btnAmPm"
+                                    Grid.Column="4"
+                                    Content="AM"
+                                    Style="{StaticResource AmPmBtn}"
+                                    VerticalAlignment="Center"
+                                    Click="btnAmPm_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Popup>
+        </Grid>
+    </Border>
+</UserControl>

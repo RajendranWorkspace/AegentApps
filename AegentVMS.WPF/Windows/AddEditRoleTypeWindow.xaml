@@ -1,0 +1,49 @@
+<Window x:Class="AegentVMS.WPF.Windows.AddEditRoleTypeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Role Type - AegentVMS"
+        Width="440" Height="280"
+        MinWidth="380" MinHeight="240"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{DynamicResource PrimaryBgBrush}">
+
+    <DockPanel>
+
+        <!-- ── Blue header ── -->
+        <Border DockPanel.Dock="Top"
+                Style="{StaticResource WindowHeader}">
+            <TextBlock x:Name="lblHeader"
+                       Text="Add Role Type"
+                       Style="{StaticResource WindowTitle}"/>
+        </Border>
+
+        <!-- ── Buttons ── -->
+        <Border DockPanel.Dock="Bottom"
+                Style="{StaticResource ActionBar}">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button x:Name="btnSave" Content="Save"
+                        Style="{StaticResource PrimaryButton}"
+                        Height="36" Padding="20,0" Margin="0,0,12,0"
+                        Click="btnSave_Click"/>
+                <Button Content="Cancel" x:Name="btnCancel"
+                        Style="{StaticResource DangerButton}"
+                        Height="36" Padding="20,0"
+                        Click="btnCancel_Click"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ── Form body ── -->
+        <StackPanel Margin="20">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="lblRoleTypeName" Text="Role Type Name" Style="{StaticResource FieldLabel}"/>
+                <TextBlock Text=" *" Foreground="Red" VerticalAlignment="Center"/>
+            </StackPanel>
+            <TextBox x:Name="txtRoleTypeName" Height="34" Margin="0,0,0,16"/>
+
+            <CheckBox x:Name="chkIsActive" Content="Active" IsChecked="True"
+                      Foreground="{DynamicResource TextPrimaryBrush}"/>
+        </StackPanel>
+
+    </DockPanel>
+</Window>

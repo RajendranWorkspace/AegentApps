@@ -1,0 +1,351 @@
+<UserControl x:Class="AegentVMS.WPF.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:common="clr-namespace:AegentVMS.WPF.Common"
+             Background="{DynamicResource PrimaryBgBrush}"
+             Loaded="UserControl_Loaded">
+
+    <DockPanel>
+        <!-- Status Bar -->
+        <Border DockPanel.Dock="Bottom"
+                Background="{DynamicResource SurfaceBgBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="16,6">
+            <TextBlock x:Name="lblStatus" Style="{StaticResource MutedText}"/>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,20,24,20">
+
+                <!-- Page Title -->
+                <TextBlock x:Name="lblHeaderSettings"
+                           Text="Configuration Settings"
+                           Style="{StaticResource PageTitle}"
+                           Margin="0,0,0,16"/>
+
+                <!-- ═══════════════════════════════════════════════
+                     pnlDB  —  Server Configuration
+                     Matches WinForms pnlDB / kryptonPanel2
+                     Row 1: Server Config | DB Type | Language Type | Key Expiry Date
+                     Row 2: No of Devices | No of Users | Grid Page Size | Subgrid Page Size
+                     Customer Key: hidden (read from XML only)
+                ════════════════════════════════════════════════ -->
+                <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                        <Border Style="{StaticResource SectionSubHeader}">
+                            <TextBlock x:Name="lblHeaderServerSettings" Text="Server Configuration" Style="{StaticResource SubSectionTitle}"/>
+                        </Border>
+
+                        <StackPanel Margin="14,0,14,0">
+                            <!-- Row 1 -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock x:Name="lblServerConfiguration" Text="Server Configuration" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtServerType" Height="34" IsReadOnly="True"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock x:Name="lblDBType" Text="DB Type" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtDBModelType" Height="34" IsReadOnly="True"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="4">
+                                    <TextBlock x:Name="lblLanguage" Text="Language Type" Style="{StaticResource FieldLabel}"/>
+                                    <common:FilteredComboBox x:Name="cbLanguage" Height="34"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="6">
+                                    <TextBlock x:Name="lblKeyExpDate" Text="Key Expiry Date" Style="{StaticResource FieldLabel}"/>
+                                    <DatePicker x:Name="dtpKeyDate" Height="34" IsEnabled="False"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="8">
+                                    <TextBlock x:Name="lblEnableFaceRedaction" Text="Face Redact" Style="{StaticResource FieldLabel}"/>
+                                    <CheckBox x:Name="chkEnableFaceRedaction"
+                                              Height="34" VerticalAlignment="Center"
+                                              IsEnabled="False"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Row 2 -->
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock x:Name="lblNoofDevices" Text="No of Devices" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtNoofDevices" Height="34" IsReadOnly="True"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock x:Name="lblNoofUsers" Text="No of Users" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtNoofUsers" Height="34" IsReadOnly="True"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="4">
+                                    <TextBlock x:Name="lblGridPageSize" Text="Grid Page Size" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtGridPageSize" Height="34"
+                                             PreviewTextInput="NumericOnly_PreviewTextInput"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="6">
+                                    <TextBlock x:Name="lblSubgridPageSize" Text="Subgrid Page Size" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtSubGridPageSize" Height="34"
+                                             PreviewTextInput="NumericOnly_PreviewTextInput"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Customer Key: hidden, retained for code-behind binding -->
+                            <StackPanel Visibility="Collapsed">
+                                <TextBlock x:Name="lblkey" Text="Customer Key" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="txtCustomerKey" Height="34" IsReadOnly="True"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- ═══════════════════════════════════════════════
+                     pnl_LocalConfig  —  Root Folder Configuration
+                     Matches WinForms pnl_LocalConfig / panel_LocalConfig
+                     Contains: Use Drive Label, Root Folder Path,
+                               Root Document Path, Network Username, Network Password
+                     Shown for all server types after settings load
+                ════════════════════════════════════════════════ -->
+                <Border x:Name="pnl_LocalConfig"
+                        Style="{StaticResource SectionCard}"
+                        Visibility="Collapsed">
+                    <StackPanel>
+                        <Border Style="{StaticResource SectionSubHeader}">
+                            <TextBlock x:Name="lblHeaderRootConfig" Text="Root Folder Configuration" Style="{StaticResource SubSectionTitle}"/>
+                        </Border>
+
+                        <StackPanel Margin="14,0,14,0">
+                            <!-- Use Drive Label checkbox -->
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <CheckBox x:Name="chkDriveLabel"
+                                          VerticalAlignment="Center"
+                                          Foreground="{DynamicResource TextPrimaryBrush}"
+                                          Checked="chkDriveLabel_CheckedChanged"
+                                          Unchecked="chkDriveLabel_CheckedChanged"/>
+                                <TextBlock  x:Name="lblDriveLabelText" Text="Use Drive Label"
+                                           Style="{StaticResource LabelText}"
+                                           VerticalAlignment="Center" Margin="6,0,0,0"/>
+                            </StackPanel>
+
+                            <!-- Drive Label Name (shown when chkDriveLabel is checked) -->
+                            <StackPanel x:Name="pnlDriveLabel"
+                                        Visibility="Collapsed"
+                                        Margin="0,0,0,10">
+                                <TextBlock x:Name="lblDriveLabel" Text="Drive Label Name" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="txtDriveLabel" Height="34" Width="220" HorizontalAlignment="Left"/>
+                            </StackPanel>
+
+                            <!-- Row: Root Folder Path | Root Document Path | Network Username | Network Password -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock x:Name="lblRootFolderPath" Text="Root Folder Path" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtFolderPath" Height="34"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock x:Name="lblRootDocPath" Text="Root Document Path" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtRootDocPath" Height="34"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="4">
+                                    <TextBlock x:Name="lblRootNetworkUsername" Text="Network Username" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtRootNetworkUsername" Height="34"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="6">
+                                    <TextBlock x:Name="lblRootNetworkPassword" Text="Network Password" Style="{StaticResource FieldLabel}"/>
+                                    <PasswordBox x:Name="txtRootNetworkPassword" Height="34"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- ═══════════════════════════════════════════════
+                     pnl_FileConfig  —  File Configuration + API Configuration
+                     Matches WinForms pnl_FileConfig / kryptonPanel4+5
+                     Contains: Delete After Copy, Staging Days (Hybrid only)
+                               API URL, API Keyword (Remote/Hybrid only)
+                     Shown for all server types after settings load
+                ════════════════════════════════════════════════ -->
+                <Border x:Name="pnl_FileConfig"
+                        Style="{StaticResource SectionCard}"
+                        Visibility="Collapsed">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="1"/>
+                            <ColumnDefinition x:Name="colAPIConfig" Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Left: File Configuration -->
+                        <StackPanel Grid.Column="0">
+                            <Border Style="{StaticResource SectionSubHeader}">
+                                <TextBlock x:Name="lblHeaderFileConfig" Text="File Configuration" Style="{StaticResource SubSectionTitle}"/>
+                            </Border>
+
+                            <StackPanel Margin="14,0,14,0">
+                                <!-- Delete After Copy -->
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <CheckBox x:Name="chkDeleteAfterCopy"
+                                              VerticalAlignment="Center"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock x:Name="lblDeleteAfterCopy"
+                                               Text="Delete After Copy"
+                                               Style="{StaticResource LabelText}"
+                                               VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                </StackPanel>
+
+                                <!-- Staging Days (Hybrid only) -->
+                                <StackPanel x:Name="pnlStaging" Visibility="Collapsed">
+                                    <TextBlock x:Name="lblStaging" Text="Staging Days" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtStagingDays" Height="34" Width="160"
+                                             HorizontalAlignment="Left"
+                                             PreviewTextInput="NumericOnly_PreviewTextInput"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Divider -->
+                        <Border Grid.Column="1"
+                                Background="{DynamicResource BorderBrush}"
+                                x:Name="pnlAPIConfigDivider"
+                                Visibility="Collapsed"/>
+
+                        <!-- Right: API Configuration (Remote / Hybrid only) -->
+                        <StackPanel Grid.Column="2"
+                                    x:Name="pnlAPIConfig"
+                                    Visibility="Collapsed">
+                            <Border Style="{StaticResource SectionSubHeader}">
+                                <TextBlock x:Name="lblHeaderAPIConfig" Text="API Configuration" Style="{StaticResource SubSectionTitle}"/>
+                            </Border>
+
+                            <Grid Margin="14,0,14,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock x:Name="lblAPIUrl" Text="API URL" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtApiUrl" Height="34" IsReadOnly="True"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock x:Name="lblAPIKeyword" Text="API Keyword" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtAPIKeyword" Height="34" IsReadOnly="True"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- ═══════════════════════════════════════════════
+                     pnl_BackupSetting  —  Backup Settings (hidden)
+                     Matches WinForms pnl_BackupSetting
+                     Always collapsed — retained for future use
+                ════════════════════════════════════════════════ -->
+                <Border x:Name="pnl_BackupSetting"
+                        Style="{StaticResource SectionCard}"
+                        Visibility="Collapsed">
+                    <StackPanel>
+                        <Border Style="{StaticResource SectionSubHeader}">
+                            <TextBlock x:Name="lblHeaderBackupSetting" Text="Backup Settings" Style="{StaticResource SubSectionTitle}"/>
+                        </Border>
+                        <StackPanel Margin="14,0,14,0">
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock x:Name="lblBackupURL" Text="Backup URL" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtURL" Height="34" IsReadOnly="True"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock x:Name="lblBackupUserName" Text="Username" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtUsername" Height="34" IsReadOnly="True"/>
+                                </StackPanel>
+                            </Grid>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock x:Name="lblBackupPassword" Text="Password" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtPassword" Height="34" IsReadOnly="True"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock x:Name="lblPortNo" Text="Port No" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtPortNo" Height="34" IsReadOnly="True"
+                                             PreviewTextInput="NumericOnly_PreviewTextInput"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- ═══════════════════════════════════════════════
+                     pnl_VideoConfig  —  Video Config (always hidden)
+                     Matches WinForms pnl_VideoConfig — always collapsed
+                     Fields retained for code-behind compatibility
+                ════════════════════════════════════════════════ -->
+                <StackPanel Visibility="Collapsed">
+                    <TextBox x:Name="txtLocalPathServer"  IsReadOnly="True"/>
+                    <TextBox x:Name="txtDaysToKeepFileServer" IsReadOnly="True"/>
+                    <TextBlock x:Name="lblVideoRootFolderPath"/>
+                    <TextBlock x:Name="lblPurgeDays"/>
+                    <TextBlock x:Name="lblHeaderVideoConfig"/>
+                    <TextBlock x:Name="lblFileConfig"/>
+                </StackPanel>
+
+                <!-- ═══════════════════════════════════════════════
+                     Submit / Cancel buttons
+                     Matches WinForms btnSubmit (blue) / btnCancel (red)
+                ════════════════════════════════════════════════ -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+                    <Button x:Name="btnSubmit"
+                            Content="Submit"
+                            Style="{StaticResource PrimaryButton}"
+                            Height="36" Padding="20,0"
+                            Margin="0,0,12,0"
+                            Click="btnSubmit_Click"/>
+                    <Button x:Name="btnCancel"
+                            Content="Cancel"
+                            Style="{StaticResource DangerButton}"
+                            Height="36" Padding="20,0"
+                            Click="btnCancel_Click"/>
+                </StackPanel>
+
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

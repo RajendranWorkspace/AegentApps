@@ -1,0 +1,471 @@
+<UserControl x:Class="AegentVMS.WPF.Views.DeviceRegistrationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:common="clr-namespace:AegentVMS.WPF.Common"
+             Background="{DynamicResource PrimaryBgBrush}"
+             Loaded="UserControl_Loaded">
+
+    <Grid>
+    <DockPanel>
+
+        <!-- Status Bar -->
+        <Border DockPanel.Dock="Bottom"
+                Background="{DynamicResource SurfaceBgBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,1,0,0" Padding="16,6">
+            <TextBlock x:Name="lblStatus" Text=""
+                       FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,20,24,24">
+
+                <!-- Page Title + Device Discovery -->
+                <Grid Margin="0,0,0,18">
+                    <TextBlock x:Name="lblHeaderDeviceRegistration" Text="Device Registration"
+                               Style="{StaticResource PageTitle}"
+                               VerticalAlignment="Center"/>
+                    <Button x:Name="btnDeviceDiscovery"
+                            Content="🔍  Device Discovery"
+                            Style="{StaticResource PrimaryButton}"
+                            HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Height="36" Padding="16,0"
+                            ToolTip="Discover ONVIF devices on the network"
+                            Click="btnDeviceDiscovery_Click"/>
+                </Grid>
+
+                <!-- ══ FORM CARD ══ -->
+                <Border Background="{DynamicResource CardBgBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{DynamicResource MediumRadius}"
+                        Padding="20,18,20,22">
+
+                    <!-- Single master Grid — all rows share the same 4 data columns so fields align vertically -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>    <!-- col 0 -->
+                            <ColumnDefinition Width="14"/>   <!-- spacer -->
+                            <ColumnDefinition Width="*"/>    <!-- col 2 -->
+                            <ColumnDefinition Width="14"/>   <!-- spacer -->
+                            <ColumnDefinition Width="*"/>    <!-- col 4 -->
+                            <ColumnDefinition Width="14"/>   <!-- spacer -->
+                            <ColumnDefinition Width="*"/>    <!-- col 6 -->
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>   <!-- 0 : Group / Type / Portable / Video -->
+                            <RowDefinition Height="Auto"/>   <!-- 1 : Server (CCTV only, collapsed by default) -->
+                            <RowDefinition Height="14"/>     <!-- 2 : spacer -->
+                            <RowDefinition Height="1"/>      <!-- 3 : divider -->
+                            <RowDefinition Height="14"/>     <!-- 4 : spacer -->
+                            <RowDefinition Height="Auto"/>   <!-- 5 : DeviceID / Display / Name / Internal -->
+                            <RowDefinition Height="14"/>     <!-- 6 : spacer -->
+                            <RowDefinition Height="Auto"/>   <!-- 7 : Serial / AutoImport / Root / DeviceFolder -->
+                            <RowDefinition Height="14"/>     <!-- 8 : spacer -->
+                            <RowDefinition Height="1"/>      <!-- 9 : divider -->
+                            <RowDefinition Height="14"/>     <!-- 10: spacer -->
+                            <RowDefinition Height="Auto"/>   <!-- 11: LiveFeed / ONVIF / Vehicle / Vehicle -->
+                            <RowDefinition Height="Auto"/>   <!-- 12: Live Feed protocol panel -->
+                            <RowDefinition Height="22"/>     <!-- 13: spacer before buttons -->
+                            <RowDefinition Height="Auto"/>   <!-- 14: buttons -->
+                        </Grid.RowDefinitions>
+
+                        <!-- ══ ROW 0: Device Group | Device Type | Is Portable | Video Folder + Scan ══ -->
+
+                        <!-- Device Group — col 0 -->
+                        <StackPanel Grid.Row="0" Grid.Column="0">
+                            <TextBlock x:Name="lblDeviceGroup" Text="Device Group" Style="{StaticResource FieldLabel}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="34"/>
+                                </Grid.ColumnDefinitions>
+                                <common:FilteredComboBox x:Name="cbGroup" Grid.Column="0"
+                                          Height="34" SelectedValuePath="Id"/>
+                                <Button x:Name="btnAddGroup" Grid.Column="2"
+                                        Content="+" Click="btnAddGroup_Click"
+                                        Style="{StaticResource PrimaryButton}"
+                                        ToolTip="Add Group" Width="34" Height="34"
+                                        Padding="0" FontSize="13" FontWeight="Bold"/>
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- Device Type — col 2 -->
+                        <StackPanel Grid.Row="0" Grid.Column="2">
+                            <TextBlock x:Name="lblDeviceType" Text="Device Type" Style="{StaticResource FieldLabel}"/>
+                            <common:FilteredComboBox x:Name="cbDeviceType"
+                                      Height="34" SelectedValuePath="Id"
+                                      SelectionChanged="cbDeviceType_SelectionChanged"/>
+                        </StackPanel>
+
+                        <!-- Is Portable — col 4 -->
+                        <StackPanel Grid.Row="0" Grid.Column="4" VerticalAlignment="Bottom" Margin="0,0,0,2">
+                            <TextBlock x:Name="lblIsPortable" Text="Is Portable" Style="{StaticResource FieldLabel}"/>
+                            <StackPanel Orientation="Horizontal" Height="34" VerticalAlignment="Center">
+                                <RadioButton x:Name="rdoPortableYes" Content="Yes"
+                                             GroupName="Portable" Margin="0,0,14,0"
+                                             VerticalAlignment="Center"
+                                             Checked="PortableOption_Changed"/>
+                                <RadioButton x:Name="rdoPortableNo" Content="No"
+                                             GroupName="Portable" IsChecked="True"
+                                             VerticalAlignment="Center"
+                                             Checked="PortableOption_Changed"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Video Folder + Video Scan Folder (IsPortable=Yes) — col 6, nested 2-col -->
+                        <Grid Grid.Row="0" Grid.Column="6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel x:Name="pnlVideoFolder" Grid.Column="0" Visibility="Collapsed">
+                                <TextBlock x:Name="lblVideoPath" Text="Video Folder" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="txtVideoFolder" Height="34"/>
+                            </StackPanel>
+                            <StackPanel x:Name="pnlVideoScanFolder" Grid.Column="2" Visibility="Collapsed">
+                                <TextBlock x:Name="lblVideoScanFolder" Text="Video Scan Folder" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="txtVideoScanFolder" Height="34"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- ══ ROW 1: Server (dropdown, mandatory for all device types) ══ -->
+                        <StackPanel x:Name="pnlServer" Grid.Row="1" Grid.Column="0"
+                                    Margin="0,14,0,0">
+                            <TextBlock x:Name="lblServer" Text="Server" Style="{StaticResource FieldLabel}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="34"/>
+                                </Grid.ColumnDefinitions>
+                                <common:FilteredComboBox x:Name="cbServer" Grid.Column="0"
+                                          Height="34" SelectedValuePath="Id"/>
+                                <Button x:Name="btnAddServer" Grid.Column="2"
+                                        Content="+" Click="btnAddServer_Click"
+                                        Style="{StaticResource PrimaryButton}"
+                                        ToolTip="Add Server" Width="34" Height="34"
+                                        Padding="0" FontSize="13" FontWeight="Bold"/>
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- Divider — row 3 -->
+                        <Separator Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="7"
+                                   Background="{DynamicResource DividerBrush}"/>
+
+                        <!-- ══ ROW 5: Device ID | Display DeviceID | Device Name | Internal ID ══ -->
+
+                        <!-- Device ID + Detect — col 0 -->
+                        <StackPanel Grid.Row="5" Grid.Column="0">
+                            <TextBlock x:Name="lblDeviceID" Text="Device ID" Style="{StaticResource FieldLabel}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="txtDeviceID" Grid.Column="0" Height="34"/>
+                                <Button x:Name="btnDetect" Grid.Column="2"
+                                        Content="Detect" Click="btnDetect_Click"
+                                        Style="{StaticResource SuccessButton}"
+                                        Height="34" Padding="12,0"
+                                        Visibility="Collapsed"/>
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- Display DeviceID — col 2 -->
+                        <StackPanel Grid.Row="5" Grid.Column="2">
+                            <TextBlock x:Name="lblDisplayDeviceID" Text="Display DeviceID" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="txtDisplayDeviceID" Height="34"/>
+                        </StackPanel>
+
+                        <!-- Device Name — col 4 -->
+                        <StackPanel Grid.Row="5" Grid.Column="4">
+                            <TextBlock x:Name="lblDeviceName" Text="Device Name" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="txtDeviceName" Height="34"/>
+                        </StackPanel>
+
+                        <!-- Internal ID — col 6 -->
+                        <StackPanel Grid.Row="5" Grid.Column="6">
+                            <TextBlock x:Name="lblInternalID" Text="Internal ID" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="txtInternalID" Height="34"/>
+                        </StackPanel>
+
+                        <!-- ══ ROW 7: Serial Number | Auto Import | Root Server Folder | Device Folder Name ══ -->
+
+                        <!-- Serial Number — col 0 -->
+                        <StackPanel Grid.Row="7" Grid.Column="0">
+                            <TextBlock x:Name="lblSerialNumber" Text="Serial Number" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="txtSerialNumber" Height="34"/>
+                        </StackPanel>
+
+                        <!-- Auto Import — col 2 -->
+                        <StackPanel x:Name="pnlAutoImport" Grid.Row="7" Grid.Column="2"
+                                    Visibility="Collapsed" VerticalAlignment="Bottom" Margin="0,0,0,2">
+                            <TextBlock x:Name="lblAutoImport" Text="Auto Import" Style="{StaticResource FieldLabel}"/>
+                            <StackPanel Orientation="Horizontal" Height="34" VerticalAlignment="Center">
+                                <RadioButton x:Name="rdoImportYes" Content="Yes"
+                                             GroupName="Import" Margin="0,0,14,0"
+                                             VerticalAlignment="Center"
+                                             Checked="ImportOption_Changed"/>
+                                <RadioButton x:Name="rdoImportNo" Content="No"
+                                             GroupName="Import" IsChecked="True"
+                                             VerticalAlignment="Center"
+                                             Checked="ImportOption_Changed"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Choose Root Server Folder (AutoImport=Yes) — col 4 -->
+                        <StackPanel x:Name="pnl_P300_RootServer" Grid.Row="7" Grid.Column="4" Visibility="Collapsed">
+                            <TextBlock x:Name="lblChooseRootFolder" Text="Choose Root Server Folder" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="txtRootServer" Height="34"/>
+                        </StackPanel>
+
+                        <!-- Enter Device Folder Name (AutoImport=Yes) — col 6 -->
+                        <StackPanel x:Name="pnl_P300_DeviceFolder" Grid.Row="7" Grid.Column="6" Visibility="Collapsed">
+                            <TextBlock x:Name="lblEnterDeviceFolder" Text="Enter Device Folder Name" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="txtDeviceFolderName" Height="34"/>
+                        </StackPanel>
+
+                        <!-- Divider — row 9 -->
+                        <Separator Grid.Row="9" Grid.Column="0" Grid.ColumnSpan="7"
+                                   Background="{DynamicResource DividerBrush}"/>
+
+                        <!-- ══ ROW 11: Is Live Feed | Is ONVIF | Is Vehicle Device | Vehicle ══ -->
+
+                        <!-- Is Live Feed — col 0 -->
+                        <StackPanel Grid.Row="11" Grid.Column="0" VerticalAlignment="Bottom" Margin="0,0,0,2">
+                            <TextBlock x:Name="lblIsLiveFeed" Text="Is Live Feed" Style="{StaticResource FieldLabel}"/>
+                            <StackPanel Orientation="Horizontal" Height="34" VerticalAlignment="Center">
+                                <RadioButton x:Name="rdoLivefeedyes" Content="Yes"
+                                             GroupName="LiveFeed" Margin="0,0,14,0"
+                                             VerticalAlignment="Center"
+                                             Checked="LiveFeedOption_Changed"/>
+                                <RadioButton x:Name="rdoLivefeedNo" Content="No"
+                                             GroupName="LiveFeed" IsChecked="True"
+                                             VerticalAlignment="Center"
+                                             Checked="LiveFeedOption_Changed"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Is ONVIF | Is Active — col 2 -->
+                        <StackPanel Grid.Row="11" Grid.Column="2" VerticalAlignment="Bottom" Margin="0,0,0,2">
+                            <StackPanel Orientation="Horizontal">
+                                <!-- Is ONVIF — label + checkbox centered as one unit -->
+                                <StackPanel Orientation="Vertical">
+                                    <TextBlock x:Name="lblIsOnvif" Text="Is ONVIF" Style="{StaticResource FieldLabel}"
+                                               HorizontalAlignment="Center"/>
+                                    <CheckBox x:Name="chkIsOnvif" Height="34"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              ToolTip="Set automatically: checked when the camera is verified as ONVIF-compatible (via Device Discovery or the check at Submit)"
+                                              Checked="chkIsOnvif_CheckedChanged"
+                                              Unchecked="chkIsOnvif_CheckedChanged"/>
+                                </StackPanel>
+                                <!-- Is Active — label + checkbox centered as one unit -->
+                                <StackPanel x:Name="pnlIsActive" Orientation="Vertical"
+                                            Margin="24,0,0,0" Visibility="Collapsed">
+                                    <TextBlock x:Name="lblIsActive" Text="Is Active" Style="{StaticResource FieldLabel}"
+                                               HorizontalAlignment="Center"/>
+                                    <CheckBox x:Name="chkIsActive" IsChecked="True" Height="34"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              ToolTip="Uncheck to deactivate this device"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Is Vehicle Device — col 4 -->
+                        <StackPanel Grid.Row="11" Grid.Column="4" VerticalAlignment="Bottom" Margin="0,0,0,2">
+                            <TextBlock x:Name="lblIsVehicle" Text="Is Vehicle Device" Style="{StaticResource FieldLabel}"/>
+                            <StackPanel Orientation="Horizontal" Height="34" VerticalAlignment="Center">
+                                <RadioButton x:Name="rdoIsvehicleyes" Content="Yes"
+                                             GroupName="VehicleDev" Margin="0,0,14,0"
+                                             VerticalAlignment="Center"
+                                             Checked="VehicleOption_Changed"/>
+                                <RadioButton x:Name="rdoIsvehicleno" Content="No"
+                                             GroupName="VehicleDev" IsChecked="True"
+                                             VerticalAlignment="Center"
+                                             Checked="VehicleOption_Changed"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Vehicle dropdown (IsVehicle=Yes) — col 6 -->
+                        <StackPanel x:Name="pnlVehicle" Grid.Row="11" Grid.Column="6" Visibility="Collapsed">
+                            <TextBlock x:Name="lblVehicle" Text="Vehicle" Style="{StaticResource FieldLabel}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="34"/>
+                                </Grid.ColumnDefinitions>
+                                <common:FilteredComboBox x:Name="cbVehicle" Grid.Column="0"
+                                          Height="34" SelectedValuePath="Id"/>
+                                <Button x:Name="btnAddVehicle" Grid.Column="2"
+                                        Content="+" Click="btnAddVehicle_Click"
+                                        Style="{StaticResource PrimaryButton}"
+                                        Width="34" Height="34"
+                                        Padding="0" FontSize="13" FontWeight="Bold"   ToolTip="Add Vehicle"/>
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- ══ ROW 12: Live Feed Protocol Panel (full width) ══ -->
+                        <Border x:Name="pnlLiveFeed" Grid.Row="12" Grid.Column="0" Grid.ColumnSpan="7"
+                                Visibility="Collapsed"
+                                Background="{DynamicResource SurfaceBgBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="6"
+                                Padding="16,14" Margin="0,14,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="14"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="14"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="14"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="14"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Protocol — col 0 -->
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock x:Name="lblProtocol" Text="Protocol" Style="{StaticResource FieldLabel}"/>
+                                    <common:FilteredComboBox x:Name="cbProtocolType"
+                                              Height="34" SelectedValuePath="Id"
+                                              SelectionChanged="cbProtocolType_SelectionChanged"/>
+                                </StackPanel>
+
+                                <!-- WebRTC: Signal Server — col 2 -->
+                                <StackPanel x:Name="pnlWebRTSPConfig_Signal" Grid.Column="2" Visibility="Collapsed">
+                                    <TextBlock x:Name="lblSignalServer" Text="Signal Server" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtSignalServer" Height="34"/>
+                                </StackPanel>
+
+                                <!-- WebRTC: TURN Server — col 4 -->
+                                <StackPanel x:Name="pnlWebRTSPConfig_Turn" Grid.Column="4" Visibility="Collapsed">
+                                    <TextBlock x:Name="lblTurnServer" Text="TURN Server" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtTurnServer" Height="34"/>
+                                </StackPanel>
+
+                                <!-- WebRTC: Stream ID — col 6 -->
+                                <StackPanel x:Name="pnlWebRTSPConfig_Stream" Grid.Column="6" Visibility="Collapsed">
+                                    <TextBlock x:Name="lblStreamId" Text="Stream ID" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtStreamId" Height="34"/>
+                                </StackPanel>
+
+                                <!-- WebRTC: Password — col 8 -->
+                                <StackPanel x:Name="pnlWebRTSPConfig_Pwd" Grid.Column="8" Visibility="Collapsed">
+                                    <TextBlock x:Name="lblWebRTCPassword" Text="Password" Style="{StaticResource FieldLabel}"/>
+                                    <PasswordBox x:Name="txtWebRTCPassword" Height="34"/>
+                                </StackPanel>
+
+                                <!-- RTSP: URL — col 2 -->
+                                <StackPanel x:Name="pnlRTSPConfig_URL" Grid.Column="2" Visibility="Collapsed">
+                                    <TextBlock x:Name="lblURL" Text="URL" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtURL" Height="34"/>
+                                </StackPanel>
+
+                                <!-- RTSP: UserName — col 4 -->
+                                <StackPanel x:Name="pnlRTSPConfig_User" Grid.Column="4" Visibility="Collapsed">
+                                    <TextBlock x:Name="lblProtocolUserName" Text="UserName" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtUsername" Height="34"/>
+                                </StackPanel>
+
+                                <!-- RTSP: Password — col 6 -->
+                                <StackPanel x:Name="pnlRTSPConfig_Pwd" Grid.Column="6" Visibility="Collapsed">
+                                    <TextBlock x:Name="lblProtocolPassword" Text="Password" Style="{StaticResource FieldLabel}"/>
+                                    <PasswordBox x:Name="txtPassword" Height="34"/>
+                                </StackPanel>
+
+                                <!-- RTSP: Transport Protocol — col 8 -->
+                                <StackPanel x:Name="pnlRTSPConfig_Transport" Grid.Column="8" Visibility="Collapsed">
+                                    <TextBlock x:Name="lblTransportProtocol" Text="Transport Protocol" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="cbTransportProtocol" Height="34">
+                                        <ComboBoxItem Content="UDP"/>
+                                        <ComboBoxItem Content="TCP" IsSelected="True"/>
+                                    </ComboBox>
+                                </StackPanel>
+
+                                <!-- RTSP row 2: device identity — read-only, filled by Device Discovery -->
+                                <StackPanel x:Name="pnlRTSPConfig_Uuid" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
+                                            Margin="0,12,0,0" Visibility="Collapsed">
+                                    <TextBlock x:Name="lblRtspUuid" Text="UUID" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtRtspUuid" Height="34" IsReadOnly="True" IsTabStop="False"/>
+                                </StackPanel>
+                                <StackPanel x:Name="pnlRTSPConfig_Mac" Grid.Row="1" Grid.Column="4"
+                                            Margin="0,12,0,0" Visibility="Collapsed">
+                                    <TextBlock x:Name="lblRtspMac" Text="MAC Address" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtRtspMac" Height="34" IsReadOnly="True" IsTabStop="False"/>
+                                </StackPanel>
+                                <StackPanel x:Name="pnlRTSPConfig_Serial" Grid.Row="1" Grid.Column="6"
+                                            Margin="0,12,0,0" Visibility="Collapsed">
+                                    <TextBlock x:Name="lblRtspSerial" Text="Device SN" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtRtspSerial" Height="34" IsReadOnly="True" IsTabStop="False"/>
+                                </StackPanel>
+
+                                <!-- Refresh RTSP (EditDevice + live feed only) — col 8 -->
+                                <StackPanel x:Name="pnlRTSPConfig_Refresh" Grid.Row="1" Grid.Column="8"
+                                            Margin="0,12,0,0" VerticalAlignment="Bottom" Visibility="Collapsed">
+                                    <Button x:Name="btnRefreshRtsp" Content="Refresh RTSP"
+                                            Style="{StaticResource SuccessButton}"
+                                            Height="34" Padding="12,0"
+                                            ToolTip="Re-discover this camera on the network and refresh its RTSP details"
+                                            Click="btnRefreshRtsp_Click"/>
+                                </StackPanel>
+
+                                <!-- RTSP row 3: IP Range — revealed when Refresh RTSP cannot find
+                                     the camera, so its IP range (e.g. a VPN subnet invisible to
+                                     multicast discovery) can be verified and the refresh retried. -->
+                                <StackPanel x:Name="pnlRTSPConfig_IpRange" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3"
+                                            Margin="0,12,0,0" Visibility="Collapsed">
+                                    <TextBlock x:Name="lblIpRange" Text="IP Range" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="txtIpRange" Height="34"
+                                             ToolTip="Camera IP range to scan — e.g. 10.20.20.0/24, 10.20.20.* or 10.20.20.1-254"
+                                             KeyDown="txtIpRange_KeyDown"
+                                             PreviewTextInput="txtIpRange_PreviewTextInput"
+                                             PreviewKeyDown="txtIpRange_PreviewKeyDown"
+                                             DataObject.Pasting="txtIpRange_Pasting"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- ══ ROW 14: Buttons (centred, full width) ══ -->
+                        <StackPanel Grid.Row="14" Grid.Column="0" Grid.ColumnSpan="7"
+                                    Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Button x:Name="btnSubmit" Content="Submit"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Width="130" Height="38"
+                                    Click="btnSubmit_Click"
+                                    Margin="0,0,12,0"/>
+                            <Button x:Name="btnCancel" Content="Cancel"
+                                    Style="{StaticResource DangerButton}"
+                                    Width="110" Height="38"
+                                    Click="btnCancel_Click"/>
+                        </StackPanel>
+
+                    </Grid>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+
+    <!-- Progress overlay while Refresh RTSP runs -->
+    <Grid x:Name="pnlRtspRefreshOverlay" Visibility="Collapsed"
+          Background="{DynamicResource OverlayBrush}" Panel.ZIndex="10">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+            <ProgressBar IsIndeterminate="True" Width="300" Height="20"/>
+            <TextBlock x:Name="lblRtspRefreshMsg" Text="Refreshing RTSP details, please wait…"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
+                       HorizontalAlignment="Center" Margin="0,8,0,0" FontSize="13"/>
+        </StackPanel>
+    </Grid>
+    </Grid>
+</UserControl>

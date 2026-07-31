@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video Only</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html, body { width:100%; height:100%; background:#000; overflow:hidden; }
+
+    .container { width:100%; height:100%; }
+    .main-content { width:100%; height:100%; }
+    .video-container { position:relative; width:100%; height:100%; background:#000; }
+
+    #remoteVideo { width:100%; height:100%; object-fit:contain; background:#000; }
+
+    .video-overlay {
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:rgba(0,0,0,0.85);
+      color:#fff;
+      text-align:center;
+      padding:20px;
+      z-index:10;
+      font-family: Arial, sans-serif;
+    }
+    .video-overlay.hidden { display:none; }
+
+      /* Hide Fullscreen (Expand) button */
+      video::-webkit-media-controls-fullscreen-button {
+          display: none !important;
+      }
+
+      /* Hide 3-dots overflow menu */
+      video::-webkit-media-controls-overflow-button {
+          display: none !important;
+      }
+
+      /* Optional: hide download button (some builds show it) */
+      video::-webkit-media-controls-download-button {
+          display: none !important;
+      }
+
+      /* Optional: hide playback speed button (if it appears separately) */
+      video::-webkit-media-controls-playback-rate-button {
+          display: none !important;
+      }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="main-content">
+        <div class="video-container">
+            <video id="remoteVideo"
+                   autoplay
+                   playsinline
+                   muted
+                   controls
+                   controlslist="nofullscreen nodownload noremoteplayback noplaybackrate"
+                   disablepictureinpicture>
+            </video>
+            
+            <div class="video-overlay" id="videoOverlay">
+                <div>
+                    <p>📺 Waiting for stream...</p>
+                    <p style="font-size: 0.85em; margin-top: 10px; opacity: 0.8;">
+                        Connecting to server and starting stream
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+  </div>
+
+  <script>
+ 
+  function getQueryParam(name, fallback = "") {
+    const params = new URLSearchParams(window.location.search);
+    return params.get(name) || fallback;
+  }
+
+  // Read from query string
+
+const SERVER_URL = getQueryParam("serverUrl", "wss://sig.aegenttech.com/ws");
+  const STREAM_ID  = getQueryParam("streamId", "PBNRKR52720F400");
+  const PASSWORD   = getQueryParam("password", "Aegent@123");
+  
+  console.log("SERVER_URL:", SERVER_URL);
+  console.log("STREAM_ID:", STREAM_ID);
+  console.log("PASSWORD:", PASSWORD);
+
+  if (!STREAM_ID) {
+    console.error("streamId missing in query string");
+  }
+
+
+
+    //const SERVER_URL = "wss://aegentapp.moonbeta.com/ws";
+   // const STREAM_ID  = "PBNRKR56246F400";
+   // const PASSWORD   = "Aegent@123";
+
+    let ws = null;
+    let pc = null;
+    let pending = [];
+    let remoteSet = false;
+    let reconnectTimer = null;
+
+    const rtcConfig = {
+      iceServers: [{
+        urls: [
+		  'stun:stun.l.google.com:19302',
+		  'stun:stun1.l.google.com:19302',
+          'turn:3.138.187.43:3478',
+          'turn:3.138.187.43:3478?transport=udp',
+          'turn:3.138.187.43:3478?transport=tcp',
+          'turn:3.138.187.43:5349?transport=tcp',
+        ],
+        username: 'Aegentappuser',
+        credential: 'd4oaVcqyLYFkzqG9',
+      }],
+      iceTransportPolicy: 'relay',
+      bundlePolicy: 'max-bundle',
+      rtcpMuxPolicy: 'require',
+      iceCandidatePoolSize: 10,
+    };
+
+    const videoEl = document.getElementById("remoteVideo");
+    const overlay = document.getElementById("videoOverlay");
+
+    function showOverlay(text) {
+      if (!overlay) return;
+      overlay.classList.remove("hidden");
+      // correct selector (p tags are inside inner div)
+      const p2 = overlay.querySelector("div p:nth-of-type(2)");
+      if (p2) p2.textContent = text;
+    }
+
+    function hideOverlay() {
+      if (!overlay) return;
+      overlay.classList.add("hidden");
+    }
+
+    function safeCloseWs() {
+      try { ws && ws.close && ws.close(); } catch {}
+      ws = null;
+    }
+
+    function connect() {
+      showOverlay("Connecting to server...");
+
+      // avoid multiple sockets
+      safeCloseWs();
+
+      ws = new WebSocket(SERVER_URL);
+
+      ws.onopen = () => {
+        // Always register once socket opens
+        ws.send(JSON.stringify({
+          type: "register",
+          role: "viewer",
+          streamId: STREAM_ID,
+          password: PASSWORD
+        }));
+      };
+
+      ws.onmessage = async (e) => {
+        const msg = JSON.parse(e.data);
+
+        if (msg.type === "registered") {
+          if (msg.publisherCount > 0) {
+            showOverlay("Publisher found. Starting WebRTC...");
+            startPeer();
+          } else {
+            showOverlay("Waiting for publisher...");
+          }
+          return;
+        }
+
+        if (msg.type === "stream-available") {
+          showOverlay("Stream available. Starting WebRTC...");
+          if (!pc || ["failed","disconnected","closed"].includes(pc.connectionState)) {
+            startPeer();
+          }
+          return;
+        }
+
+        if (msg.type === "answer") {
+          await setRemote(msg.answer);
+          return;
+        }
+
+        if (msg.type === "ice-candidate") {
+          await addIce(msg.candidate);
+          return;
+        }
+
+        if (msg.type === "publisher-left" || msg.type === "stream-ended") {
+          teardown();
+          showOverlay("Waiting for publisher...");
+          return;
+        }
+
+        if (msg.type === "error") {
+          console.error("Server error:", msg.message);
+          teardown();
+          showOverlay("Server error: " + (msg.message || "Unknown"));
+          return;
+        }
+      };
+
+      ws.onclose = () => {
+        teardown();
+        showOverlay("Disconnected. Reconnecting...");
+        clearTimeout(reconnectTimer);
+        reconnectTimer = setTimeout(connect, 1000);
+      };
+
+      ws.onerror = () => {
+        // Let onclose handle reconnect
+      };
+    }
+
+    async function startPeer() {
+      teardown();
+
+      showOverlay("Starting WebRTC...");
+
+      pc = new RTCPeerConnection(rtcConfig);
+      pending = [];
+      remoteSet = false;
+
+      pc.addTransceiver("audio", { direction: "recvonly", streams: [] });
+      pc.addTransceiver("video", { direction: "recvonly", streams: [] });
+
+      pc.ontrack = (ev) => {
+		  if (ev.streams && ev.streams[0]) {
+			videoEl.srcObject = ev.streams[0];
+
+			// allow autoplay in WebView2/Chromium
+			videoEl.muted = true;
+			videoEl.autoplay = true;
+			videoEl.playsInline = true;
+
+			hideOverlay();
+
+			// try play (will succeed because muted)
+			const p = videoEl.play();
+			if (p && p.catch) p.catch(() => {});
+		  }
+		};
+
+
+      pc.onicecandidate = (ev) => {
+        if (ev.candidate && ws && ws.readyState === 1) {
+          // include streamId for compatibility
+          ws.send(JSON.stringify({
+            type: "ice-candidate",
+            candidate: ev.candidate,
+            streamId: STREAM_ID
+          }));
+        }
+      };
+
+      const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
+      await pc.setLocalDescription(offer);
+
+      ws.send(JSON.stringify({ type: "offer", offer, streamId: STREAM_ID }));
+    }
+
+    async function setRemote(answer) {
+      if (!pc) return;
+      await pc.setRemoteDescription(new RTCSessionDescription(answer));
+      remoteSet = true;
+      await flushIce();
+    }
+
+    async function addIce(candidate) {
+      if (!pc || !candidate) return;
+      if (!remoteSet && pc.remoteDescription === null) {
+        pending.push(candidate);
+        return;
+      }
+      try { await pc.addIceCandidate(new RTCIceCandidate(candidate)); } catch {}
+    }
+
+    async function flushIce() {
+      const list = pending.slice();
+      pending = [];
+      for (const c of list) await addIce(c);
+    }
+
+      function teardown() {
+          try { stopRecording(); } catch { }
+
+          try {
+              if (videoEl.srcObject) {
+                  videoEl.srcObject.getTracks().forEach(t => { try { t.stop(); } catch { } });
+              }
+          } catch { }
+          videoEl.srcObject = null;
+
+          try { if (pc) pc.close(); } catch { }
+          pc = null;
+          pending = [];
+          remoteSet = false;
+      }
+
+
+      // ===================== RECORDING (WebM) =====================
+      let mediaRecorder = null;
+      let isRecording = false;
+
+      function notifyHost(type, extra = {}) {
+          if (window.chrome && window.chrome.webview) {
+              window.chrome.webview.postMessage({ type, ...extra });
+          }
+      }
+
+      function pickMime() {
+          const list = [
+              "video/webm;codecs=vp8,opus",
+              "video/webm;codecs=vp9,opus",
+              "video/webm"
+          ];
+          for (const m of list) {
+              if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m;
+          }
+          return "";
+      }
+
+      function startRecordingChunked() {
+          if (isRecording) return;
+          if (!videoEl || !videoEl.srcObject) {
+              console.warn("No remote stream yet.");
+              return;
+          }
+          if (!window.MediaRecorder) {
+              console.warn("MediaRecorder not supported.");
+              notifyHost("rec_error", { message: "MediaRecorder not supported" });
+              return;
+          }
+
+          const mime = pickMime();
+          const options = mime ? { mimeType: mime } : undefined;
+
+          mediaRecorder = new MediaRecorder(videoEl.srcObject, options);
+          isRecording = true;
+
+          // tell C# to open file
+          notifyHost("rec_start", {
+              fileName: `webrtc_${Date.now()}.webm`,
+              mimeType: mediaRecorder.mimeType || mime || "video/webm"
+          });
+
+          mediaRecorder.ondataavailable = async (e) => {
+              if (!e.data || e.data.size <= 0) return;
+              const buf = await e.data.arrayBuffer();
+              notifyHost("rec_chunk", { data: Array.from(new Uint8Array(buf)) });
+          };
+
+          mediaRecorder.onstop = () => {
+              isRecording = false;
+              notifyHost("rec_stop");
+          };
+
+          // chunk every 1s
+          mediaRecorder.start(1000);
+
+          // ✅ start auto-split
+          startSplitTimer();
+      }
+
+      function stopRecording() {
+          stopSplitTimer();
+          if (mediaRecorder && mediaRecorder.state !== "inactive") {
+              mediaRecorder.stop();
+          }
+      }
+
+
+      let splitTimer = null;
+      const SPLIT_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
+
+      function startSplitTimer() {
+          stopSplitTimer();
+          splitTimer = setInterval(() => {
+              // split only if currently recording
+              if (mediaRecorder && mediaRecorder.state === "recording") {
+                  console.log("Auto split: stopping current file...");
+                  mediaRecorder.stop();
+
+                  // restart after a short delay so webm finalizes properly
+                  setTimeout(() => {
+                      startRecordingChunked();
+                  }, 300);
+              }
+          }, SPLIT_INTERVAL_MS);
+      }
+
+      function stopSplitTimer() {
+          if (splitTimer) {
+              clearInterval(splitTimer);
+              splitTimer = null;
+          }
+      }
+
+      // Let C# control recording
+      window.chrome?.webview?.addEventListener("message", (e) => {
+          const msg = e.data;
+          if (!msg) return;
+          if (msg.type === "START_RECORD") startRecordingChunked();
+          if (msg.type === "STOP_RECORD") stopRecording();
+      });
+
+      // Notify C# when stream really plays (for auto-record)
+      videoEl.addEventListener("playing", () => notifyHost("stream_playing"));
+      videoEl.addEventListener("ended", () => notifyHost("stream_ended"));
+
+    // AUTO START ALWAYS
+    connect();
+  </script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<Window x:Class="AegentVMS.WPF.Windows.P3000SetupWifiWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="P3000 SetupIP - Aegent VMS"
+        Width="1100" Height="700"
+        MinWidth="900" MinHeight="580"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResizeWithGrip"
+        Background="{DynamicResource PrimaryBgBrush}"
+        Loaded="Window_Loaded">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <!-- Header bar -->
+            <RowDefinition Height="50"/>
+            <!-- Input form -->
+            <RowDefinition Height="Auto"/>
+            <!-- Generated IP Result sub-header -->
+            <RowDefinition Height="40"/>
+            <!-- DataGrid -->
+            <RowDefinition Height="*"/>
+            <!-- Bottom button -->
+            <RowDefinition Height="64"/>
+        </Grid.RowDefinitions>
+
+        <!-- ── Row 0 : Header ────────────────────────────────────────────── -->
+        <Border Grid.Row="0" >
+            <TextBlock x:Name="lblHeaderSetupIP"
+                       Text="Setup IP"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
+                       FontSize="16" FontWeight="Bold"
+                       VerticalAlignment="Center"
+                       Margin="16,0,0,0"/>
+        </Border>
+
+        <!-- ── Row 1 : Input form ─────────────────────────────────────────── -->
+        <Border Grid.Row="1"
+                Background="{DynamicResource CardBgBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1"
+                Padding="16,14,16,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="260"/>
+                    <ColumnDefinition Width="32"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="260"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="10"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="10"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Row 0: Default Gateway (full width) -->
+                <TextBlock x:Name="lblGateway"
+                           Grid.Row="0" Grid.Column="0"
+                           Text="Default Gateway :"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox  x:Name="GatewaycomboBox"
+                           Grid.Row="0" Grid.Column="1"
+                           Height="34"
+                           SelectionChanged="GatewaycomboBox_SelectionChanged">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       VerticalAlignment="Center"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <!-- Row 2: IP Start Range | IP End Range -->
+                <TextBlock x:Name="lblStartRange"
+                           Grid.Row="2" Grid.Column="0"
+                           Text="IP Start Range :"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBox   x:Name="txtStartIP"
+                           Grid.Row="2" Grid.Column="1"
+                           Height="34" VerticalContentAlignment="Center" Padding="8,0"/>
+
+                <TextBlock x:Name="lblEndRange"
+                           Grid.Row="2" Grid.Column="3"
+                           Text="IP End Range :"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBox   x:Name="txtEndIP"
+                           Grid.Row="2" Grid.Column="4"
+                           Height="34" VerticalContentAlignment="Center" Padding="8,0"/>
+
+                <!-- Row 4: Available SSID | WiFi Password | Generate IP + Cancel -->
+                <TextBlock x:Name="lblAvilSSID"
+                           Grid.Row="4" Grid.Column="0"
+                           Text="Available SSID :"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox  x:Name="SSIDcomboBox"
+                           Grid.Row="4" Grid.Column="1"
+                           Height="34">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       VerticalAlignment="Center"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <TextBlock x:Name="lblWiFiPwd"
+                           Grid.Row="4" Grid.Column="3"
+                           Text="WIFI Password :"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBox   x:Name="txtWifiPassword"
+                           Grid.Row="4" Grid.Column="4"
+                           Height="34" VerticalContentAlignment="Center" Padding="8,0"/>
+
+                <!-- Generate IP button -->
+                <StackPanel Grid.Row="2" Grid.RowSpan="3" Grid.Column="6"
+                            Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <Button x:Name="btnGenerateIP"
+                            Content="Generate IP"
+                            Click="btnGenerateIP_Click"
+                            Style="{StaticResource PrimaryButton}"
+                            Width="140" Height="36" Margin="0,0,12,0"/>
+
+                    <Button x:Name="btnCancel"
+                            Content="Cancel"
+                            Click="btnCancel_Click"
+                            Style="{StaticResource DangerButton}"
+                            Width="120" Height="36"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ── Row 2 : Generated IP Result sub-header ───────────────────── -->
+        <Border Grid.Row="2" >
+            <TextBlock x:Name="lblHeaderGenIPResult"
+                       Text="Generated IP Result"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
+                       FontSize="13" FontWeight="Bold"
+                       VerticalAlignment="Center"
+                       Margin="16,0,0,0"/>
+        </Border>
+
+        <!-- ── Row 3 : DataGrid ───────────────────────────────────────────── -->
+        <DataGrid x:Name="CameraListdataGridView"
+                  Grid.Row="3"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  IsReadOnly="True"
+                  RowHeaderWidth="0"
+                  BorderThickness="0"
+                  ColumnHeaderHeight="36">
+
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Model"        Binding="{Binding Model}"       Width="140"/>
+                <DataGridTextColumn Header="Device ID"    Binding="{Binding DeviceID}"    Width="110"/>
+                <DataGridTextColumn Header="Device Name"  Binding="{Binding DeviceName}"  Width="160"/>
+                <DataGridTextColumn Header="IP Address"   Binding="{Binding IPAddress}"   Width="130"/>
+                <DataGridTextColumn Header="Live Address" Binding="{Binding LiveAddress}" Width="200"/>
+                <DataGridTextColumn Header="Status"       Binding="{Binding Status}"      Width="110"/>
+
+                <!-- WifiAddress — always-editable TextBox inside CellTemplate -->
+                <DataGridTemplateColumn Header="Wifi Address" Width="*">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding WifiAddress, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                                     Background="{DynamicResource InputBgBrush}"
+                                     Foreground="{DynamicResource TextPrimaryBrush}"
+                                     BorderThickness="0"
+                                     Padding="6,3"
+                                     VerticalAlignment="Center"
+                                     VerticalContentAlignment="Center"
+                                     LostFocus="WifiAddressTextBox_LostFocus"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- ── Row 4 : Save WiFi Address button ─────────────────────────── -->
+        <Border Grid.Row="4"
+                Background="{DynamicResource CardBgBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Button x:Name="btnSubmit"
+                        Content="Save Wifi Address"
+                        Click="btnSubmit_Click"
+                        Style="{StaticResource PrimaryButton}"
+                        Width="220" Height="36"/>
+            </StackPanel>
+        </Border>
+
+    </Grid>
+</Window>

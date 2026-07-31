@@ -1,0 +1,145 @@
+<Window x:Class="AegentVMS.WPF.Windows.EditVideoWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Edit Video Details - AegentVMS"
+        Width="620" Height="520"
+        MinWidth="500" MinHeight="440"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{DynamicResource PrimaryBgBrush}"
+        Loaded="Window_Loaded">
+
+    <DockPanel>
+
+        <!-- ── Blue header ── -->
+        <Border DockPanel.Dock="Top"
+                Style="{StaticResource WindowHeader}">
+            <TextBlock x:Name="lblHeaderEditVideo"
+                       Text="Edit Video Details"
+                       Style="{StaticResource WindowTitle}"/>
+        </Border>
+
+        <!-- ── Bottom buttons ── -->
+        <Border DockPanel.Dock="Bottom"
+                Style="{StaticResource ActionBar}">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button x:Name="btnSubmit" Content="Submit"
+                        Style="{StaticResource PrimaryButton}"
+                        Height="36" Padding="20,0" Margin="0,0,12,0"
+                        Click="btnSubmit_Click"/>
+                <Button x:Name="btnCancel" Content="Cancel"
+                        Style="{StaticResource DangerButton}"
+                        Height="36" Padding="20,0"
+                        Click="btnCancel_Click"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ── Form body ── -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,16,24,16">
+            <StackPanel>
+
+                <!-- File Name -->
+                <TextBlock x:Name="lblFilename" Text="File Name"
+                           FontSize="11" FontWeight="Medium"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
+                           Margin="0,0,0,4"/>
+                <TextBox x:Name="txtFileName"
+                         IsReadOnly="True"
+                         Height="34"
+                         Padding="8,0"
+                         VerticalContentAlignment="Center"
+                         Margin="0,0,0,14"/>
+
+                <!-- File Path -->
+                <TextBlock x:Name="lblFilePath" Text="File Path"
+                           FontSize="11" FontWeight="Medium"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
+                           Margin="0,0,0,4"/>
+                <TextBox x:Name="txtFilePath"
+                         IsReadOnly="True"
+                         Height="34"
+                         Padding="8,0"
+                         VerticalContentAlignment="Center"
+                         Margin="0,0,0,14"/>
+
+                <!-- Tag -->
+                <TextBlock x:Name="lblTag" Text="Tag"
+                           FontSize="11" FontWeight="Medium"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
+                           Margin="0,0,0,4"/>
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="36"/>
+                    </Grid.ColumnDefinitions>
+                    <ComboBox x:Name="cbTag"
+                              Grid.Column="0"
+                              Height="34"
+                              Padding="8,0"
+                              VerticalContentAlignment="Center">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding TagDesc}"
+                                           VerticalAlignment="Center"
+                                           Padding="4,0"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button x:Name="btnAddTag"
+                            Grid.Column="2"
+                            Height="34" Width="36"
+                            Padding="0"
+                            Style="{StaticResource PrimaryButton}"
+                            Click="btnAddTag_Click"
+                            ToolTip="Add Tag">
+                        <TextBlock Text="+"
+                                   FontSize="20" FontWeight="Bold"
+                                   FontFamily="Segoe UI Symbol"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,-1,0,0"/>
+                    </Button>
+                </Grid>
+
+                <!-- Site (Custom Field 1) -->
+                <StackPanel x:Name="pnlCustomField1" Visibility="Collapsed" Margin="0,0,0,14">
+                    <TextBlock x:Name="lblCustomField1" Text="Custom Field 1"
+                               FontSize="11" FontWeight="Medium"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Margin="0,0,0,4"/>
+                    <TextBox x:Name="txtCustomField1"
+                             Height="34"
+                             Padding="8,0"
+                             VerticalContentAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Custom Field 2 -->
+                <StackPanel x:Name="pnlCustomField2" Visibility="Collapsed" Margin="0,0,0,14">
+                    <TextBlock x:Name="lblCustomField2" Text="Custom Field 2"
+                               FontSize="11" FontWeight="Medium"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Margin="0,0,0,4"/>
+                    <TextBox x:Name="txtCustomField2"
+                             Height="34"
+                             Padding="8,0"
+                             VerticalContentAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Custom Field 3 -->
+                <StackPanel x:Name="pnlCustomField3" Visibility="Collapsed" Margin="0,0,0,14">
+                    <TextBlock x:Name="lblCustomField3" Text="Custom Field 3"
+                               FontSize="11" FontWeight="Medium"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Margin="0,0,0,4"/>
+                    <TextBox x:Name="txtCustomField3"
+                             Height="34"
+                             Padding="8,0"
+                             VerticalContentAlignment="Center"/>
+                </StackPanel>
+
+            </StackPanel>
+        </ScrollViewer>
+
+    </DockPanel>
+</Window>
